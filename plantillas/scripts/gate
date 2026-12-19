@@ -129,6 +129,21 @@ requiere_privado() {
   [ -e "$PRIVADO/$1" ] || rojo "dato privado: $1" "falta el dato privado \"$1\" en $PRIVADO"
 }
 
+# solo_por_merge <rama>...: a esas ramas no se pushea; se llega por pull request. En un push a
+# una de ellas el gate queda rojo antes de correr nada. Va al principio de gate.pasos.
+# El primer push de un repo nuevo, o uno que la persona decida, sale con: git push --no-verify
+# Uso:  solo_por_merge main
+solo_por_merge() {
+  if [ "${GATE_ORIGEN:-}" != pre-push ]; then return 0; fi
+  for protegida in "$@"; do
+    for destino in ${GATE_DESTINOS:-}; do
+      if [ "$destino" = "$protegida" ]; then
+        rojo "push a $protegida" "a \"$protegida\" no se pushea: se llega por pull request. Subí tu rama y abrí el pull request."
+      fi
+    done
+  done
+}
+
 # secretos: busca claves, tokens y contraseñas en lo que sale (los commits de $GATE_RANGO más los
 # cambios sin commitear). Usa gitleaks; si no está instalado, falla: un control que no puede
 # correr no pasa en silencio. No muestra el secreto, solo dónde está.

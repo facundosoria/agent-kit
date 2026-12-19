@@ -1,14 +1,14 @@
 # 0009 — Commit y push automáticos, merge manual
 
-Fecha: 2026-12-19. Decidido por Facundo. Estado: adoptada en cuatro pasos. El paso 1 está hecho y
-probado en repos descartables. Los pasos 2 a 4 están pendientes: hasta entonces sigue valiendo que
-commit y push los decide la persona ([0003](0003-pstack.md), [0005](0005-roles-gestor-y-modelos.md)).
+Fecha: 2026-12-19. Decidido por Facundo. Estado: adoptada en el kit (0.4.0) y probada en repos
+descartables, en la máquina y en GitHub. Todavía no se usó en un proyecto real: cada proyecto la
+activa cuando cumple las condiciones de abajo. Cambia lo que decían la
+[0003](0003-pstack.md) y la [0005](0005-roles-gestor-y-modelos.md): que commit y push los decide
+la persona.
 
 ## Qué cambia
 
-Hoy la persona decide commit, push y merge. Pasa a decidir solo el merge:
-
-| Acción | Antes | Después |
+| Acción | Antes | Ahora |
 |---|---|---|
 | Commit | Persona | Agente, al terminar la tarea con el gate en verde |
 | Push | Persona | Agente, a la rama de la tarea, y abre el pull request con la evidencia |
@@ -26,24 +26,23 @@ Acá se adopta hasta el push; el merge automático queda descartado por ahora (v
 cambia la rama principal.
 
 **Lo que el merge manual no cubre.** En un repo público, una rama subida ya es pública aunque
-nunca se mergee. Por eso el paso 1 va antes que todo lo demás.
+nunca se mergee. Por eso el control de publicación es obligatorio y va antes que todo lo demás.
 
-## Los cuatro pasos, en orden
+## Condiciones para activarla en un proyecto
 
-| # | Paso | Estado |
+| # | Condición | Qué la hace cumplir |
 |---|---|---|
-| 1 | Control de secretos y de datos sin anonimizar en el gate | Hecho en el kit (0.3.0) |
-| 2 | Rama principal protegida en GitHub: sin push directo y con el gate de Actions obligatorio para mergear | Pendiente, por proyecto |
-| 3 | Cambiar la regla en `plantillas/AGENTS.md`, en `docs/metodo/metodo.md` y en la tabla de roles de la 0005 | Pendiente |
-| 4 | Probar una noche con 2 o 3 tareas independientes antes de subir el número | Pendiente |
+| 1 | Nada sale con secretos ni datos reales | Pasos `secretos` y `anonimizacion` del gate; `secretos` es obligatorio |
+| 2 | A la rama principal se llega solo por pull request | `solo_por_merge` en el gate, y la protección de la rama en GitHub |
+| 3 | La regla está escrita en el `AGENTS.md` del proyecto | La plantilla ya la trae (puntos 9 y 10 de "Cómo se trabaja") |
+| 4 | Primero una noche con 2 o 3 tareas independientes | La persona. Con esos datos se decide si se sube el número |
 
-Reglas que van a quedar escritas en el paso 3:
+Reglas para el agente:
 
-- El agente nunca pushea a la rama principal, nunca usa `git push --no-verify` y nunca fuerza un
-  push. Lo primero lo hace cumplir GitHub (paso 2); lo demás es instrucción.
-- Con el gate en rojo no hay pull request: la tarea queda sin subir y anotada.
-- Cada pull request trae la evidencia que pide la tarea. Si la persona tiene que leer cada diff,
-  el método no ahorró nada.
+- Una rama por tarea. Con el gate en verde: commit, push de esa rama y pull request con la
+  evidencia. Con el gate en rojo no hay pull request.
+- Nunca pushea a la rama principal, nunca fuerza un push y nunca usa `git push --no-verify`.
+- Si la rama quedó atrás, trae la rama principal con un merge y vuelve a correr el gate.
 
 ## Cómo se arma una noche
 
@@ -55,10 +54,11 @@ Reglas que van a quedar escritas en el paso 3:
 
 La plantilla de tareas ya pide que dos tareas sin dependencia no toquen los mismos archivos.
 
-## Paso 1: qué se hizo
+## Qué se agregó al kit
 
-Los dos controles eran ejemplos comentados en `gate.pasos`: nada obligaba a tenerlos. Ahora son
-funciones del motor (`scripts/gate`), y llegan a cada proyecto con `--actualizar`.
+Los controles de secretos y de anonimización eran ejemplos comentados en `gate.pasos`: nada
+obligaba a tenerlos. Ahora son funciones del motor (`scripts/gate`) y llegan a cada proyecto con
+`--actualizar`.
 
 - **`secretos`**: corre gitleaks sobre los commits que salen, incluidos los merges, y sobre los
   cambios sin commitear. Si gitleaks no está instalado, falla.
@@ -69,9 +69,19 @@ funciones del motor (`scripts/gate`), y llegan a cada proyecto con `--actualizar
 - **`PASOS_OBLIGATORIOS`**: lista de pasos sin los que el gate no puede quedar verde. Por defecto,
   `secretos`. Saltear un paso obligatorio no cuenta. El proyecto la cambia en `gate.pasos`, donde
   el cambio se ve en el diff.
+- **`solo_por_merge <rama>...`**: en un push a una de esas ramas, el gate queda rojo antes de
+  correr nada. El hook le pasa al gate a qué ramas va el push. Es la versión local de la
+  protección de rama: el gate local tiene que alcanzar solo.
+- **`plantillas/github/proteger-rama.json`**: la protección del lado de GitHub. Exige pull
+  request y el control `gate` en verde y al día, y prohíbe borrar la rama y forzar el push. Se
+  aplica una vez por repo, cuando el flujo de Actions ya está subido:
 
-Ninguno de los dos controles muestra lo que encontró, solo dónde está: la salida de un control
-rojo termina en el registro de Actions, que en un repo público lee cualquiera
+  ```sh
+  gh api -X POST repos/<dueño>/<repo>/rulesets --input D:/agent-kit/plantillas/github/proteger-rama.json
+  ```
+
+Ninguno de los controles muestra lo que encontró, solo dónde está: la salida de un control rojo
+termina en el registro de Actions, que en un repo público lee cualquiera
 ([0007](0007-github-actions-y-solo-claude.md)).
 
 ## Lo que las pruebas encontraron
@@ -81,23 +91,39 @@ rojo termina en el registro de Actions, que en un repo público lee cualquiera
 | En un push, el ejemplo de gitleaks de la 0.2 revisaba cero commits y el gate quedaba verde con un secreto adentro. El hook armaba `GATE_RANGO` con un espacio adelante y gitleaks recibía un argumento vacío. A mano funcionaba; en el push, no. | El hook ya no pone el espacio y el motor limpia `GATE_RANGO` antes de usarlo. Probado también con el hook viejo. |
 | Un secreto agregado al resolver un merge no se veía: gitleaks no mira los merges si no se le pide. | `secretos` y `sin_terminos` miran cada merge contra su primer padre. |
 
-Probado: commit limpio, secreto en un commit, en un merge y sin commitear; término en una línea,
-en un mensaje, en un nombre de archivo, borrado en un commit posterior y sin commitear; lista
-ausente y lista vacía; gitleaks ausente; paso obligatorio salteado; push bloqueado por el hook;
-merge de la rama principal en la rama y push; actualización de un proyecto en 0.2.1.
+**En la máquina.** Commit limpio; secreto en un commit, en un merge y sin commitear; término en una
+línea, en un mensaje, en un nombre de archivo, borrado en un commit posterior y sin commitear;
+lista ausente y lista vacía; gitleaks ausente; paso obligatorio salteado; push de una rama de
+tarea; push a la rama principal bloqueado (directo, con otro nombre de rama y junto con otra
+rama); merge de la rama principal en la rama y push; actualización de un proyecto en 0.2.1.
+
+**En GitHub (2026-12-19),** en un repo privado descartable que ya se borró:
+
+| Caso | Resultado |
+|---|---|
+| Rama principal y rama limpia, con su pull request | Verde |
+| Rama con un secreto, subida con `--no-verify` | Rojo en `secretos`; el registro no muestra el secreto |
+| Rama con un dato de la lista, borrado en el commit siguiente, subida con `--no-verify` | Rojo en `anonimizacion`; el registro no muestra el dato |
+| Push directo a la rama principal, con `--no-verify` | GitHub lo rechaza |
+| Merge de un pull request con el gate en rojo | GitHub lo rechaza |
+| Merge de un pull request con el gate en verde | Sale |
 
 ## Límites conocidos
 
+- **La persona y el agente usan la misma cuenta de GitHub.** GitHub no los distingue: la cuenta
+  dueña puede mergear con privilegios de administrador (`gh pr merge --admin`) o cambiar la
+  protección. Que el agente no lo haga es una instrucción, no un guardrail.
+- **`git push --no-verify` saltea el hook,** y con él `solo_por_merge`. Lo frena la protección de
+  GitHub, si el proyecto la aplicó.
 - **`sin_terminos` vale lo que vale la lista.** Un dato real que no está en la lista pasa.
 - **No ve dentro de binarios:** una planilla, un PDF o una captura con datos reales pasan.
 - **Mayúsculas con acento:** en Linux puede no igualar `PÉREZ` con `Pérez`. Conviene cargar las
   dos formas en la lista si hace falta.
 - **gitleaks usa sus reglas por defecto.** Una clave con un formato que no conoce puede pasar.
-- **No se probó en GitHub Actions.** La plantilla trae el paso para instalar gitleaks ahí, sin
-  correr todavía.
-- **Rompe al actualizar:** un proyecto en 0.2 queda con el gate rojo hasta sumar el paso
-  `secretos`. Es a propósito.
-- Quien acepta varios pull requests seguidos tiene que actualizar los que quedan. No es automático.
+- **Rompe al actualizar:** un proyecto en 0.2 queda con el gate rojo hasta que tenga un paso
+  llamado `secretos`. Es a propósito.
+- Quien acepta varios pull requests seguidos tiene que actualizar los que quedan (GitHub lo exige
+  y ofrece el botón). No es automático.
 
 ## Qué se descartó
 
@@ -107,6 +133,8 @@ merge de la rama principal en la rama y push; actualización de un proyecto en 0
   Acá el gate todavía no ve todo, la pregunta de cuánto aporta la revisión sigue abierta, y el
   merge es hoy el único lugar donde se mira por muestreo. Se revisa cuando el piloto muestre
   cuántos pull requests se aceptan sin cambios.
+- **Depender solo de la protección de GitHub:** el kit exige que el gate local alcance solo, y la
+  protección no existe hasta que la rama y el flujo de Actions están subidos.
 - **Activar la regla antes de tener el control de publicación:** un secreto en una rama pública no
   se arregla rechazando el pull request.
 - **Un script aparte para la anonimización:** sería otro archivo del kit para instalar y

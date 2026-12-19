@@ -47,7 +47,7 @@
   <div class="fila">
     <div class="caja dura"><b>Capas de control</b>Dónde se pone cada regla, de la más fuerte a la más débil:<br>1. Arquitectura<br>2. Análisis estático y gate<br>3. Instrucciones</div>
     <div class="caja azul"><b>Tres mecanismos</b>Cómo se usa cada día:<br>· Feedback loop: el agente se comprueba solo<br>· Guardrails: reglas que no se saltan<br>· Evals: se prueban las instrucciones</div>
-    <div class="caja gris"><b>Flujo de trabajo</b>El orden de los pasos:<br>pedido → spec → plan → tareas → código → evidencia → revisión → push</div>
+    <div class="caja gris"><b>Flujo de trabajo</b>El orden de los pasos:<br>pedido → spec → plan → tareas → código → evidencia → pull request → revisión → merge</div>
   </div>
   <div class="flecha"><span>↓</span>todo eso deja datos y fallos</div>
   <div class="fila">
@@ -160,7 +160,7 @@
 <figure>
   <div class="fila">
     <div class="caja azul"><b>1. Feedback loop</b>El agente comprueba su propio trabajo antes de decir "listo".<br><br><strong>Cómo:</strong> corre el gate, prueba el cambio en la app y entrega la evidencia. Para llegar a cada pantalla usa el mapa de funcionalidades.<br><br><strong>Para qué:</strong> que el código sea correcto sin que una persona lo pruebe a mano.</div>
-    <div class="caja dura"><b>2. Guardrails</b>Reglas que no se pueden saltar.<br><br><strong>Cómo:</strong> el gate reúne todos los controles en un comando. Un hook lo corre antes de cada push; con gate rojo, el push no sale.<br><br><strong>Para qué:</strong> que el código sea bueno, no solo correcto.</div>
+    <div class="caja dura"><b>2. Guardrails</b>Reglas que no se pueden saltar.<br><br><strong>Cómo:</strong> el gate reúne todos los controles en un comando. Un hook lo corre antes de cada push; con gate rojo, el push no sale. Sin el control de secretos no hay verde.<br><br><strong>Para qué:</strong> que el código sea bueno, no solo correcto.</div>
     <div class="caja blanda"><b>3. Evals</b>Pruebas para las instrucciones.<br><br><strong>Cómo:</strong> se le da la misma tarea a agentes con y sin una instrucción, sin que sepan que es una prueba, y se compara el resultado.<br><br><strong>Para qué:</strong> saber si una skill o una regla escrita sirve. Si no mejora nada, se borra.</div>
   </div>
   <figcaption>Figura 5. Los tres mecanismos. Los dos primeros ya están en el kit. Los evals llegan después del primer proyecto real.</figcaption>
@@ -190,9 +190,9 @@ GATE ROJO: falló "tests"</pre>
     <div class="caja azul"><b><span class="n">5</span>Tareas</b>Qué puede tocar cada una, cuándo está lista y su evidencia.</div>
     <div class="caja azul"><b><span class="n">6</span>Código</b>Un agente por tarea, cada uno en su copia de trabajo.</div>
     <div class="caja azul"><b><span class="n">7</span>Verificación</b>El mismo agente: gate en verde y evidencia.</div>
-    <div class="caja blanda"><b><span class="n">8</span>Revisión</b>Otro agente corre el cambio. Solo cuenta lo que demuestra.</div>
-    <div class="caja gris"><b><span class="n">9</span>Control</b>La persona mira la evidencia y revisa por muestreo.</div>
-    <div class="caja dura"><b><span class="n">10</span>Push y merge</b>El hook corre el gate. Con gate rojo no sale.</div>
+    <div class="caja dura"><b><span class="n">8</span>Push y pull request</b>El agente sube su rama. El hook corre el gate: con rojo no sale.</div>
+    <div class="caja blanda"><b><span class="n">9</span>Revisión</b>Otro agente corre el cambio. Solo cuenta lo que demuestra.</div>
+    <div class="caja gris"><b><span class="n">10</span>Control y merge</b>La persona mira la evidencia y acepta o rechaza el pull request.</div>
   </div>
   <div class="leyenda">
     <span><i style="background:#f4f6f8;border-color:#9aa5b1"></i>Persona</span>
@@ -213,12 +213,12 @@ GATE ROJO: falló "tests"</pre>
     <tr><td>4. Plan</td><td>Fija los contratos (endpoints, interfaces, datos) antes del código, para que varias tareas avancen en paralelo sin pisarse.</td></tr>
     <tr><td>5. Tareas</td><td>Cada tarea se le puede dar a un agente que no sabe nada más. Dice qué puede tocar y qué no. Dos tareas en paralelo no tocan los mismos archivos.</td></tr>
     <tr><td>6 y 7. Código y verificación</td><td>El agente escribe, corre el gate y prueba el cambio. Entrega evidencia que se pueda mirar: la salida del comando, una captura, el valor guardado. "Funciona" no es evidencia.</td></tr>
-    <tr><td>8. Revisión</td><td>Quien revisa nunca es quien escribió. No alcanza con leer el cambio: hay que correrlo. Un hallazgo cuenta solo si se demuestra.</td></tr>
-    <tr><td>9. Control</td><td>La persona no relee todo. Mira la evidencia y revisa algunos trabajos al azar para detectar desvíos a tiempo.</td></tr>
-    <tr><td>10. Push y merge</td><td>Si el gate está rojo se arregla el código. Nunca se debilita el gate ni se saltea el hook.</td></tr>
+    <tr><td>8. Push y pull request</td><td>Con el gate en verde, el agente hace commit, sube la rama de su tarea y abre el pull request con la evidencia. Si el gate está rojo se arregla el código: nunca se debilita el gate ni se saltea el hook. El agente nunca sube a la rama principal ni fuerza un push.</td></tr>
+    <tr><td>9. Revisión</td><td>Quien revisa nunca es quien escribió. No alcanza con leer el cambio: hay que correrlo. Un hallazgo cuenta solo si se demuestra.</td></tr>
+    <tr><td>10. Control y merge</td><td>La persona no relee todo. Mira la evidencia, revisa algunos trabajos al azar y acepta o rechaza cada pull request. El merge es lo único que decide a mano.</td></tr>
   </tbody>
 </table>
-<p>Un cambio trivial no lleva spec: va directo a los pasos 6, 7 y 10.</p>
+<p>Un cambio trivial no lleva spec: va directo a los pasos 6, 7, 8 y 10.</p>
 
 <div class="junto salto">
 <h2>7. Técnicas y métodos</h2>
@@ -247,7 +247,7 @@ GATE ROJO: falló "tests"</pre>
 
 <div class="junto">
 <h2>8. Herramientas, roles y modelos</h2>
-<p>Las capas duras usan solo herramientas gratuitas que corren en la propia máquina. El gate local alcanza solo; GitHub Actions se va a sumar como segunda corrida del mismo gate, no como reemplazo.</p>
+<p>Las capas duras usan solo herramientas gratuitas que corren en la propia máquina. El gate local alcanza solo; GitHub Actions es una segunda corrida del mismo gate, no un reemplazo.</p>
 <table>
   <thead><tr><th style="width:30%">Para</th><th>Herramienta</th><th style="width:20%">Costo</th></tr></thead>
   <tbody>
@@ -255,10 +255,10 @@ GATE ROJO: falló "tests"</pre>
     <tr><td>Arquitectura del backend</td><td>ArchUnit y Maven Enforcer</td><td>Gratis</td></tr>
     <tr><td>Fronteras del front</td><td>ESLint con reglas de fronteras</td><td>Gratis</td></tr>
     <tr><td>Tests</td><td>JUnit, Testcontainers y Playwright</td><td>Gratis</td></tr>
-    <tr><td>Secretos</td><td>gitleaks</td><td>Gratis</td></tr>
+    <tr><td>Secretos y datos reales en lo que sale</td><td>gitleaks y una lista privada de términos, como controles del gate</td><td>Gratis</td></tr>
     <tr><td>Código duplicado</td><td>CPD de PMD y jscpd. Se suman solo si aparece el fallo</td><td>Gratis</td></tr>
     <tr><td>Agente que escribe y revisa</td><td>Claude Code</td><td>Suscripción</td></tr>
-    <tr><td>Segunda corrida del gate</td><td>GitHub Actions. Armada; falta verla correr en GitHub</td><td>Gratis en repos públicos; cupo de estudiante en privados</td></tr>
+    <tr><td>Segunda corrida del gate</td><td>GitHub Actions. Armada y probada en GitHub</td><td>Gratis en repos públicos; cupo de estudiante en privados</td></tr>
   </tbody>
 </table>
 </div>
@@ -269,9 +269,9 @@ GATE ROJO: falló "tests"</pre>
 <table>
   <thead><tr><th style="width:17%">Rol</th><th style="width:22%">Quién</th><th>Qué hace</th></tr></thead>
   <tbody>
-    <tr><td><b>Persona</b></td><td>Vos</td><td>Pide, aprueba la spec, mira la evidencia por muestreo y decide el commit, el push y el merge.</td></tr>
+    <tr><td><b>Persona</b></td><td>Vos</td><td>Pide, aprueba la spec, mira la evidencia por muestreo y decide el merge.</td></tr>
     <tr><td><b>Planificador</b></td><td>Un agente</td><td>Escribe la spec, el plan y las tareas. No escribe el código.</td></tr>
-    <tr><td><b>Implementador</b></td><td>Un agente por tarea</td><td>Escribe el código en su copia de trabajo, corre el gate y entrega la evidencia.</td></tr>
+    <tr><td><b>Implementador</b></td><td>Un agente por tarea</td><td>Escribe el código en su copia de trabajo y en su rama, corre el gate y, en verde, hace commit, push y abre el pull request con la evidencia.</td></tr>
     <tr><td><b>Revisor</b></td><td>Otro agente</td><td>Corre el cambio y demuestra cada hallazgo. Nunca es el que escribió.</td></tr>
     <tr><td><b>Coordinador</b></td><td>Un agente</td><td>Solo cuando hay varios implementadores: reparte tareas y junta resultados. No escribe código.</td></tr>
     <tr><td><b>Gate y hook</b></td><td>La máquina</td><td>Bloquea lo que rompe una regla. Verde o rojo.</td></tr>

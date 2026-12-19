@@ -12,12 +12,15 @@ distinto y no se puede comparar.
 
 | Rol | Quién | Qué hace | Qué no hace |
 |---|---|---|---|
-| Persona | Facundo | Pide, aprueba la spec, mira la evidencia por muestreo, decide commit, push y merge | No revisa cada paso |
+| Persona | Facundo | Pide, aprueba la spec, mira la evidencia por muestreo y decide el merge | No revisa cada paso |
 | Planificador | Un agente | Escribe spec, plan y tareas | No escribe el código |
-| Implementador | Un agente por tarea, en su copia de trabajo | Escribe el código, corre el gate y entrega la evidencia | No toca fuera de lo que dice la tarea |
+| Implementador | Un agente por tarea, en su copia de trabajo y en su rama | Escribe el código, corre el gate y, en verde, hace commit, push y abre el pull request con la evidencia | No toca fuera de lo que dice la tarea. No pushea a la rama principal ni fuerza un push |
 | Revisor | Un agente distinto del implementador | Corre el cambio y demuestra cada hallazgo | No arregla en silencio: lo que corrige se anota en `docs/fallos.md` |
 | Coordinador | Un agente, solo cuando hay varios implementadores | Reparte tareas, espera resultados y los junta | No escribe código |
 | Gate y hook | La máquina | Bloquea lo que rompe una regla | No opina: verde o rojo |
+
+Commit y push pasaron de la persona al implementador con la decisión
+[0009](0009-commit-y-push-automaticos.md).
 
 Con un solo agente, una misma sesión puede ser planificador e implementador. El revisor siempre
 es otra sesión.

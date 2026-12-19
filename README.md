@@ -43,7 +43,19 @@ falla a propósito, porque un gate que pasa sin verificar nada es peor que no te
 
 El gate no queda verde sin el paso `secretos` (necesita [gitleaks](https://github.com/gitleaks/gitleaks)
 instalado). En un repo público con datos reales se suma `anonimizacion`, contra una lista privada
-de términos. Los dos controles vienen en el motor: `docs/decisiones/0009-commit-y-push-automaticos.md`.
+de términos.
+
+## Quién hace commit, push y merge
+
+El agente hace commit y push de la rama de su tarea y abre el pull request. La persona decide solo
+el merge. Para que eso sea seguro, el proyecto necesita:
+
+1. Los pasos `secretos` y, si tiene datos reales, `anonimizacion` en `scripts/gate.pasos`.
+2. `solo_por_merge <rama principal>` al principio de `scripts/gate.pasos`.
+3. Del lado de GitHub, una vez subido el flujo de Actions:
+   `gh api -X POST repos/<dueño>/<repo>/rulesets --input D:/agent-kit/plantillas/github/proteger-rama.json`
+
+Motivo, pruebas y límites: `docs/decisiones/0009-commit-y-push-automaticos.md`.
 
 ## Actualizar un proyecto
 
@@ -80,6 +92,6 @@ Esto no se puede cerrar sin haber usado el kit en un proyecto real:
   resultado, y borrar lo que no.
 - Convertir en skill lo que se repita igual en varios proyectos.
 - Un comando que calcule las medidas a partir del registro del gate y de `docs/fallos.md`.
-- Ver correr la segunda corrida en GitHub Actions.
+- La primera noche con 2 o 3 tareas independientes y un pull request por tarea.
 
 Ideas evaluadas que no entran todavía: `docs/decisiones/0008-ideas-evaluadas.md`.

@@ -2,6 +2,22 @@
 
 Cada versión dice qué agrega y qué fallo la motivó. El detalle está en `docs/decisiones/`.
 
+## 0.4.0 — 2026-12-19
+
+El agente hace commit, push y pull request; la persona decide solo el merge. Decisión
+[0009](docs/decisiones/0009-commit-y-push-automaticos.md).
+
+- `solo_por_merge <rama>...`: en un push a esas ramas el gate queda rojo. Se llega por pull request.
+- El hook le pasa al gate a qué ramas va el push (`GATE_DESTINOS`).
+- `plantillas/github/proteger-rama.json`: la misma regla del lado de GitHub.
+- La plantilla de `AGENTS.md` trae la regla: una rama por tarea, pull request con la evidencia,
+  nunca a la rama principal.
+- Probado en GitHub: gitleaks y la anonimización en Actions, y la protección de la rama.
+- Documentación al día: método, roles, herramientas y guía.
+
+Un proyecto ya instalado no cambia de conducta al actualizar: tiene que sumar `solo_por_merge` a
+su `gate.pasos` y la regla a su `AGENTS.md`.
+
 ## 0.3.0 — 2026-12-19
 
 Controles de publicación en el motor del gate. Es el primer paso para que el agente haga commit y

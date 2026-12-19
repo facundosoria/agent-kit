@@ -17,9 +17,11 @@ fi
 remoto=$1
 ceros=0000000000000000000000000000000000000000
 locales=""
-while read -r _ref_local sha_local _ref_remoto _sha_remoto; do
+destinos=""
+while read -r _ref_local sha_local ref_remoto _sha_remoto; do
   [ "$sha_local" = "$ceros" ] && continue   # borrar una rama remota no sube nada
   locales="${locales:+$locales }$sha_local"
+  destinos="${destinos:+$destinos }${ref_remoto#refs/heads/}"
 done
 
 if [ -z "$locales" ]; then
@@ -28,5 +30,6 @@ fi
 
 GATE_ORIGEN=pre-push
 GATE_RANGO="$locales --not --remotes=$remoto"
-export GATE_ORIGEN GATE_RANGO
+GATE_DESTINOS=$destinos
+export GATE_ORIGEN GATE_RANGO GATE_DESTINOS
 exec sh "$raiz/scripts/gate" </dev/null

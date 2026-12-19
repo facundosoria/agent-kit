@@ -66,7 +66,8 @@ los otros 19 playbooks, la automatización "benny" y los scripts.
   agentes. La autora dijo en la entrevista que trabaja con tokens ilimitados.
 - **Su autonomía choca con la forma de trabajo de Facundo.** `poteto-mode` indica avanzar sin
   preguntar en todo lo reversible, incluidas acciones externas. Acá no se commitea ni se publica
-  sin pedido.
+  sin pedido. (Cambió en parte con la [0009](0009-commit-y-push-automaticos.md): el agente hace
+  commit y push de su rama; el merge sigue siendo de la persona.)
 - **Fricción en Claude Code.** El adaptador avisa que la herramienta de skills rechaza la mayoría
   de las skills de pstack y hay que leer los archivos a mano. Algunos scripts necesitan Bun.
 - **Está en inglés** y el kit es en español.

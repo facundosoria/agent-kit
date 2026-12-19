@@ -26,6 +26,7 @@ se rompe dos veces, pasa a ser un control del gate.
 | Regla | Qué la hace cumplir |
 |---|---|
 | <Ej.: un módulo solo entra a otro por su paquete `spi`.> | <Ej.: test de arquitectura, paso "arquitectura" del gate> |
+| A <rama principal> se llega solo por pull request. | `solo_por_merge` en el gate y la protección de la rama en GitHub |
 | <Regla 2.> | <solo este archivo> |
 
 ## Cómo se trabaja
@@ -44,3 +45,7 @@ se rompe dos veces, pasa a ser un control del gate.
    cambio. Si esa clase de fallo ya estaba anotada, avisá: toca convertirla en regla.
 8. Al correr el gate para una tarea, indicá quién sos y cuál es:
    `git gate --agente=<nombre> --tarea=<spec>/T<n>`.
+9. Cada tarea va en su rama, creada desde <rama principal>. Con el gate en verde: commit, push de
+   esa rama y pull request con la evidencia de la tarea. Con el gate en rojo no hay pull request.
+10. Nunca pushees a <rama principal> ni fuerces un push. El merge lo hace la persona. Si la rama
+    quedó atrás, traé <rama principal> con un merge y volvé a correr el gate.

@@ -16,10 +16,12 @@
 #   $PRIVADO                     carpeta de datos privados del gate (dentro de .git, no se sube)
 #   secretos                     control: claves y tokens en lo que sale (usa gitleaks)
 #   sin_terminos <lista>         control: ningún término de la lista en lo que sale
+#   solo_por_merge <rama>...     rojo en un push a esas ramas: se llega por pull request
 #   PASOS_OBLIGATORIOS="secretos"   pasos sin los que no hay verde (nombres sin espacios).
 #                                En un repo público con datos reales: "secretos anonimizacion"
 #
 # Ejemplos:
+#   solo_por_merge main
 #   paso "secretos"      secretos
 #   paso "compilar"      ./mvnw -q -DskipTests compile
 #   paso "arquitectura"  ./mvnw -q test -Dtest='*ArchTest'

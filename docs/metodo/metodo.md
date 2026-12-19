@@ -44,7 +44,8 @@ Tomados de la arquitectura "Dune" que describe Lauren Tan y adaptados. Valen par
 
 - **Feedback loop.** El agente comprueba su propio trabajo: corre el gate y prueba el cambio en la
   app antes de decir "listo". Para llegar a cada funcionalidad usa el mapa de funcionalidades.
-- **Guardrails.** Reglas que no se pueden saltar: el gate y el hook que bloquea el push.
+- **Guardrails.** Reglas que no se pueden saltar: el gate y el hook que bloquea el push, y el
+  control de secretos y de datos reales sobre todo lo que sale.
 - **Evals.** Pruebas para las instrucciones. Comprueban que una skill o una regla escrita mejora
   el resultado. Si no mejora, se borra.
 
@@ -59,11 +60,14 @@ Tomados de la arquitectura "Dune" que describe Lauren Tan y adaptados. Valen par
 | 5. Tareas | Agente | `tareas.md`: qué puede tocar cada una, cuándo está lista y qué evidencia entrega |
 | 6. Implementación | Un agente por tarea, cada uno en su copia de trabajo | El cambio |
 | 7. Verificación propia | El mismo agente | Gate en verde y la evidencia |
-| 8. Revisión | Otro agente | Corre el cambio. Solo cuenta el hallazgo que se demuestra corriendo algo |
-| 9. Control | Persona | Mira la evidencia y revisa por muestreo |
-| 10. Push y merge | Persona | El hook corre el gate; con gate rojo no sale |
+| 8. Push y pull request | El mismo agente | Commit y push de la rama de la tarea; el hook corre el gate y con rojo no sale. El pull request lleva la evidencia |
+| 9. Revisión | Otro agente | Corre el cambio. Solo cuenta el hallazgo que se demuestra corriendo algo |
+| 10. Control y merge | Persona | Mira la evidencia, revisa por muestreo y acepta o rechaza el pull request |
 
-Un cambio trivial no lleva spec: va directo a los pasos 6, 7 y 10.
+Un cambio trivial no lleva spec: va directo a los pasos 6, 7, 8 y 10.
+
+El agente nunca pushea a la rama principal: se llega solo por pull request, y el merge es de la
+persona. Motivo y condiciones: `docs/decisiones/0009-commit-y-push-automaticos.md`.
 
 ## 6. Qué va en cada lugar
 

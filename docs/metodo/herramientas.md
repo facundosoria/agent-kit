@@ -4,8 +4,8 @@ Estado al 2026-12-19. Cada fila dice la capa (ver `AGENTS.md`), si la herramient
 (pone el gate en rojo) o blanda (se puede olvidar), y cuánto cuesta.
 
 **Principio:** las capas duras usan solo herramientas gratuitas y locales. Lo único que puede
-costar dinero es el agente y, si se quiere, un revisor automático. Ninguna pieza del kit depende
-de un servicio en la nube ni de un beneficio de estudiante.
+costar dinero es el agente y, si se quiere, un revisor automático. El gate local alcanza solo:
+GitHub Actions es una segunda corrida del mismo gate (decisión 0007), no una dependencia.
 
 ## Capa 1 y 2: arquitectura, análisis estático y gate (duras)
 
@@ -21,7 +21,8 @@ de un servicio en la nube ni de un beneficio de estudiante.
 | Secretos en lo que sale | gitleaks, con la función `secretos` del gate. Paso obligatorio (decisión 0009) | Gratis | Instalado en la máquina; falta sumar el paso a su `gate.pasos` |
 | Datos reales o sin anonimizar en lo que sale | Función `sin_terminos` del gate, contra una lista privada (decisión 0009) | Gratis | Hecho en el kit; falta la lista de términos y sumar el paso |
 | Límite de tiempo del gate y registro de cada corrida | `scripts/gate` del kit | Gratis | Hecho en el kit; falta instalarlo |
-| Que el gate corra antes del push | Hook `pre-push` de Git | Gratis | Falta instalar (ya está en las plantillas) |
+| Que el gate corra antes del push | Hook `pre-push` de Git | Gratis | Instalado (kit 0.4.0) |
+| A la rama principal se llega solo por pull request | `solo_por_merge` en el gate; protección de la rama en GitHub como segunda capa (decisión 0009) | Gratis | Falta: la rama de trabajo todavía no está subida |
 | Cobertura | JaCoCo | Gratis | Solo se mide, no es gate (decisión del plan) |
 
 ## Capa 3: instrucciones (blandas)
@@ -39,7 +40,7 @@ de un servicio en la nube ni de un beneficio de estudiante.
 | Uso | Opción | Costo |
 |---|---|---|
 | Escribir y revisar código | Claude Code | Pago (suscripción actual) |
-| Segunda corrida del gate | GitHub Actions | Gratis en repos públicos; cupo de estudiante en privados. Armada en el kit (`--con-actions`); falta verla correr en GitHub |
+| Segunda corrida del gate | GitHub Actions | Gratis en repos públicos; cupo de estudiante en privados. Armada en el kit (`--con-actions`) y probada en GitHub (decisiones 0007 y 0009) |
 | GitHub Copilot | No se usa: se trabaja solo con Claude (decisión 0007) | — |
 | Lanzar y seguir varios agentes | Orca (instalado). El kit no depende de él: alcanza con `git worktree` | Ya está en la máquina |
 
@@ -67,14 +68,11 @@ Sin confirmar:
   Pack, pero no leí el texto literal.
 - Si la cuenta de Facundo tiene el beneficio activo.
 
-**Dónde sí los usamos:**
+**Dónde sí los usamos:** el cupo de GitHub Actions en repos privados, para la segunda corrida del
+gate, y GitHub Pro para lo que ya haga falta en la cuenta.
 
-1. **Copilot de estudiante como segundo agente de prueba**, solo para comparar contra Claude Code
-   en un trabajo del piloto. No es una pieza del kit.
-2. **GitHub Pro** para lo que ya haga falta en la cuenta. No cambia el método.
-
-**Dónde no:** GitHub Actions y cualquier revisión que corra en la nube. Regla del repo: nada
-depende de CI en la nube. Aunque el plan de estudiante lo permitiera, el gate corre en la máquina.
+**Dónde no:** Copilot, ni como segundo agente ni como revisor (decisión 0007), y cualquier
+revisión que corra en la nube. El control principal sigue siendo el gate en la máquina.
 
 ## Candidatas, no adoptadas
 

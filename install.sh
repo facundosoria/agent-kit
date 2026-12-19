@@ -4,7 +4,7 @@
 # Uso: sh install.sh [--actualizar] [--con-actions] [ruta-del-repo]   (por defecto, la carpeta actual)
 #
 # Sin opciones: copia lo que falte y nunca pisa un archivo que ya existe.
-# Con --actualizar: además reemplaza los archivos del kit (el motor del gate y el hook) por la
+# Con --actualizar: además reemplaza los archivos del kit (el motor del gate, el hook y la guardia) por la
 # versión nueva. Los archivos del proyecto (AGENTS.md, scripts/gate.pasos, docs/) no se tocan.
 # Con --con-actions: además instala la segunda corrida del gate en GitHub Actions.
 set -eu
@@ -99,6 +99,16 @@ else
 fi
 chmod +x "$HOOKS/pre-push" 2>/dev/null || true
 
+# Guardia de Claude Code: bloquea lo que el agente no decide (saltear o forzar un push, mergear,
+# desarmar los controles). El script es del kit; .claude/settings.json, que lo carga, es del proyecto.
+del_kit claude/hooks/agent-kit-guardia.sh .claude/hooks/agent-kit-guardia.sh 'agent-kit:guardia'
+if [ ! -e "$DEST/.claude/settings.json" ]; then
+  copiar claude/settings.json         .claude/settings.json
+elif ! grep -q 'agent-kit-guardia' "$DEST/.claude/settings.json"; then
+  echo "  AVISO: .claude/settings.json ya existe y no carga la guardia. No se pisa."
+  echo "         Sumale a mano el hook PreToolUse y las reglas de $KIT/plantillas/claude/settings.json"
+fi
+
 copiar AGENTS.md                      AGENTS.md
 copiar CLAUDE.md                      CLAUDE.md
 copiar scripts/gate.pasos             scripts/gate.pasos
@@ -120,7 +130,7 @@ chmod +x "$DEST/scripts/gate" 2>/dev/null || true
 
 # Los scripts de shell se rompen con finales de línea CRLF.
 # docs/fallos.md: varios agentes agregan filas a la vez; "union" junta las de ambos sin conflicto.
-for regla in "scripts/gate text eol=lf" "scripts/gate.pasos text eol=lf" "scripts/gate-ci text eol=lf" "docs/fallos.md merge=union"; do
+for regla in "scripts/gate text eol=lf" "scripts/gate.pasos text eol=lf" "scripts/gate-ci text eol=lf" ".claude/hooks/agent-kit-guardia.sh text eol=lf" "docs/fallos.md merge=union"; do
   if ! grep -qxF "$regla" "$DEST/.gitattributes" 2>/dev/null; then
     echo "$regla" >> "$DEST/.gitattributes"
     echo "  .gitattributes: + $regla"

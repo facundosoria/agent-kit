@@ -17,6 +17,8 @@ Un repo "habla agent-kit" cuando tiene esto:
 | `scripts/gate` | El motor del gate: un único comando (`git gate`) que dice si el cambio está bien. Muestra solo lo que falló y registra cada corrida. Es del kit: no se edita |
 | `scripts/gate.pasos` | Los pasos del gate de ese proyecto. Es del proyecto: el kit nunca lo pisa |
 | Hook `pre-push` (en `.git/hooks`) | Corre el gate antes de cada push, sobre lo que sale; si está rojo, no sale |
+| `.claude/hooks/agent-kit-guardia.sh` | La guardia: bloquea lo que el agente no decide (saltear o forzar un push, mergear, tocar los hooks). Es del kit |
+| `.claude/settings.json` | Carga la guardia, suma reglas de permisos y prohíbe el modo que saltea todos los permisos. Es del proyecto |
 | `.agent-kit-version` | Qué versión del kit tiene instalada |
 | `docs/specs/<trabajo>/` | `spec.md`, `plan.md` y `tareas.md` de cada trabajo |
 | `docs/revision.md` | Cómo revisa un agente el cambio de otro: lo corre y demuestra cada hallazgo |
@@ -25,7 +27,8 @@ Un repo "habla agent-kit" cuando tiene esto:
 
 Los tres mecanismos quedan así:
 
-- **Guardrails:** el gate + `pre-push` + reglas de arquitectura ejecutables dentro del gate.
+- **Guardrails:** el gate + `pre-push` + reglas de arquitectura ejecutables dentro del gate, y la
+  guardia, que frena al agente antes de que corra un comando que no le toca.
 - **Feedback loop:** el agente corre el gate y prueba la app (con el mapa) antes de decir "listo".
 - **Evals:** solo para las skills de este kit, que son las que se usan en todos lados.
 
@@ -57,13 +60,17 @@ el merge. Para que eso sea seguro, el proyecto necesita:
 
 Motivo, pruebas y límites: `docs/decisiones/0009-commit-y-push-automaticos.md`.
 
+Con qué permisos corre un agente sin nadie mirando, y qué bloquea la guardia:
+`docs/decisiones/0010-guardia-y-permisos-sin-supervision.md`. `.claude/` tiene que estar
+commiteado para que la guardia llegue a cada copia de trabajo.
+
 ## Actualizar un proyecto
 
 ```sh
 sh D:/agent-kit/install.sh --actualizar D:/ruta/al/repo
 ```
 
-Reemplaza solo los archivos del kit (el motor del gate y el hook). `AGENTS.md`, los pasos del gate
+Reemplaza solo los archivos del kit (el motor del gate, el hook y la guardia). `AGENTS.md`, los pasos del gate
 y `docs/` no se tocan. Qué cambió en cada versión: `CHANGELOG.md`.
 
 Una mejora que aparece en un proyecto se corrige acá, nunca solo en el proyecto, y después se

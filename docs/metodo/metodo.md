@@ -44,8 +44,9 @@ Tomados de la arquitectura "Dune" que describe Lauren Tan y adaptados. Valen par
 
 - **Feedback loop.** El agente comprueba su propio trabajo: corre el gate y prueba el cambio en la
   app antes de decir "listo". Para llegar a cada funcionalidad usa el mapa de funcionalidades.
-- **Guardrails.** Reglas que no se pueden saltar: el gate y el hook que bloquea el push, y el
-  control de secretos y de datos reales sobre todo lo que sale.
+- **Guardrails.** Reglas que no se pueden saltar: el gate y el hook que bloquea el push, el
+  control de secretos y de datos reales sobre todo lo que sale, y la guardia, que frena al agente
+  antes de que corra un comando que no le toca (saltear o forzar un push, mergear).
 - **Evals.** Pruebas para las instrucciones. Comprueban que una skill o una regla escrita mejora
   el resultado. Si no mejora, se borra.
 
@@ -117,6 +118,7 @@ Quién hace cada paso, con qué gestor y con qué modelo: `docs/decisiones/0005-
 
 - Entrevista a Lauren Tan: `docs/fuentes/entrevista-lauren-tan-transcripcion.txt`.
 - pstack, su plugin: `docs/decisiones/0003-pstack.md`.
-- Artículos de ingeniería de Anthropic sobre arneses para agentes de larga duración.
+- Documentación de Claude Code y artículos de ingeniería de Anthropic. Comparación con el kit:
+  `docs/decisiones/0010-guardia-y-permisos-sin-supervision.md`.
 - Martin Fowler y Thoughtworks: "harness engineering", guías y sensores.
 - Herramientas y costos: `docs/metodo/herramientas.md`.

@@ -2,6 +2,21 @@
 
 Cada versión dice qué agrega y qué fallo la motivó. El detalle está en `docs/decisiones/`.
 
+## 0.5.0 — 2026-12-19
+
+Sale de comparar el kit con lo que recomienda Anthropic. Decisión
+[0010](docs/decisiones/0010-guardia-y-permisos-sin-supervision.md).
+
+- La guardia: hook `PreToolUse` de Claude Code que bloquea saltear o forzar un push, mergear,
+  cambiar la protección de la rama y tocar los hooks. Antes eran solo instrucciones.
+- `.claude/settings.json`: carga la guardia, suma reglas `deny` y prohíbe el modo que saltea
+  todos los permisos.
+- Reglas para correr agentes sin supervisión.
+- Probado con Claude Code real en Windows.
+
+**Al actualizar:** si el proyecto ya tiene `.claude/settings.json`, el instalador avisa y hay que
+sumarle el hook a mano. `.claude/` tiene que quedar commiteado.
+
 ## 0.4.0 — 2026-12-19
 
 El agente hace commit, push y pull request; la persona decide solo el merge. Decisión

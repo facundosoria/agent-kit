@@ -22,6 +22,7 @@ GitHub Actions es una segunda corrida del mismo gate (decisión 0007), no una de
 | Datos reales o sin anonimizar en lo que sale | Función `sin_terminos` del gate, contra una lista privada (decisión 0009) | Gratis | Hecho en el kit; falta la lista de términos y sumar el paso |
 | Límite de tiempo del gate y registro de cada corrida | `scripts/gate` del kit | Gratis | Hecho en el kit; falta instalarlo |
 | Que el gate corra antes del push | Hook `pre-push` de Git | Gratis | Instalado (kit 0.4.0) |
+| El agente no saltea ni fuerza un push, no mergea y no toca los hooks | La guardia: hook `PreToolUse` de Claude Code (decisión 0010) | Gratis | Falta instalar (kit 0.5.0) |
 | A la rama principal se llega solo por pull request | `solo_por_merge` en el gate; protección de la rama en GitHub como segunda capa (decisión 0009) | Gratis | Falta: la rama de trabajo todavía no está subida |
 | Cobertura | JaCoCo | Gratis | Solo se mide, no es gate (decisión del plan) |
 

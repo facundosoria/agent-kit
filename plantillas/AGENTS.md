@@ -27,6 +27,7 @@ se rompe dos veces, pasa a ser un control del gate.
 |---|---|
 | <Ej.: un módulo solo entra a otro por su paquete `spi`.> | <Ej.: test de arquitectura, paso "arquitectura" del gate> |
 | A <rama principal> se llega solo por pull request. | `solo_por_merge` en el gate y la protección de la rama en GitHub |
+| El agente no saltea ni fuerza un push, no mergea y no toca los hooks. | La guardia (`.claude/hooks/agent-kit-guardia.sh`) |
 | <Regla 2.> | <solo este archivo> |
 
 ## Cómo se trabaja
@@ -38,7 +39,7 @@ se rompe dos veces, pasa a ser un control del gate.
    mostrá la evidencia que pide la tarea. Para encontrar una funcionalidad, mirá
    `docs/mapa-funcionalidades/`.
 4. Si el gate está rojo, se arregla el código. No se debilita el gate ni se usa
-   `git push --no-verify`.
+   `git push --no-verify`. Si la guardia te bloquea un comando, no busques otra forma: avisá.
 5. Si agregás o movés una funcionalidad, actualizá el mapa en el mismo cambio.
 6. Si te toca revisar el cambio de otro, seguí `docs/revision.md`.
 7. Si una persona o la revisión te corrigen algo, agregá una fila en `docs/fallos.md` en el mismo

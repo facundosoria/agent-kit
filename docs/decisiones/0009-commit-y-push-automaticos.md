@@ -42,6 +42,7 @@ Reglas para el agente:
 - Una rama por tarea. Con el gate en verde: commit, push de esa rama y pull request con la
   evidencia. Con el gate en rojo no hay pull request.
 - Nunca pushea a la rama principal, nunca fuerza un push y nunca usa `git push --no-verify`.
+  Lo primero lo frena `solo_por_merge`; lo demás, la guardia (0010).
 - Si la rama quedó atrás, trae la rama principal con un merge y vuelve a correr el gate.
 
 ## Cómo se arma una noche
@@ -112,7 +113,9 @@ rama); merge de la rama principal en la rama y push; actualización de un proyec
 
 - **La persona y el agente usan la misma cuenta de GitHub.** GitHub no los distingue: la cuenta
   dueña puede mergear con privilegios de administrador (`gh pr merge --admin`) o cambiar la
-  protección. Que el agente no lo haga es una instrucción, no un guardrail.
+  protección. Desde la 0.5.0 la guardia bloquea esos comandos antes de que el agente los corra
+  ([0010](0010-guardia-y-permisos-sin-supervision.md)); no es una barrera contra un agente que
+  quiera engañarla.
 - **`git push --no-verify` saltea el hook,** y con él `solo_por_merge`. Lo frena la protección de
   GitHub, si el proyecto la aplicó.
 - **`sin_terminos` vale lo que vale la lista.** Un dato real que no está en la lista pasa.

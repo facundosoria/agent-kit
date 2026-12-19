@@ -49,6 +49,10 @@ Punto de partida propio, a corregir con los datos del piloto:
 | Implementador, cambio mecánico (renombrar, mover) | Haiku o Sonnet | Bajo |
 | Coordinador | Sonnet | Medio |
 
+**Si un proyecto ya fijó modelo y esfuerzo en su plan, manda el plan del proyecto.** Esta tabla
+es solo el punto de partida cuando no hay nada decidido. Migrar un módulo entero no es una "tarea
+ya definida": es trabajo de diseño y va con el modelo más capaz.
+
 Motivo: un error en la spec o en la revisión se paga en todas las tareas; un error en una tarea
 bien acotada lo frena el gate.
 

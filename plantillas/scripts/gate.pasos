@@ -1,0 +1,34 @@
+# Pasos del gate de este proyecto. Este archivo es del proyecto: el kit nunca lo pisa.
+# Lo carga scripts/gate; no se corre solo.
+#
+# Un `paso` por verificación, del más rápido al más lento:
+#   paso "<nombre>" <comando...>
+# El gate entero tiene que ser rápido; si tarda, nadie lo corre.
+#
+# Disponible acá:
+#   LIMITE_S=120                 límite del gate entero, en segundos (0 = sin límite)
+#   $GATE_RANGO                  commits a revisar además de la carpeta de trabajo:
+#                                en un push, los que salen. Uso: git log $GATE_RANGO
+#   saltear "<nombre>" "<motivo>"   anota que un paso no corrió y por qué
+#   archivos_que_salen           lista de archivos que pueden publicarse (commits + cambios)
+#   archivos_en_trabajo          lo anterior más los archivos nuevos sin seguimiento
+#   requiere_privado <archivo>   rojo si falta ese dato privado
+#   $PRIVADO                     carpeta de datos privados del gate (dentro de .git, no se sube)
+#
+# Ejemplos:
+#   paso "secretos"      gitleaks git --no-banner --redact --log-opts="$GATE_RANGO"
+#   paso "compilar"      ./mvnw -q -DskipTests compile
+#   paso "arquitectura"  ./mvnw -q test -Dtest='*ArchTest'
+#   paso "tests"         ./mvnw -q test
+#   paso "lint front"    npm --prefix frontend run lint
+#
+#   if archivos_en_trabajo | grep -q '^backend/'; then
+#     paso "tests" ./mvnw -q test
+#   else
+#     saltear "tests" "backend sin cambios"
+#   fi
+#
+#   requiere_privado nombres-reales.txt
+#   paso "anonimizacion" sh scripts/anonimizacion "$PRIVADO/nombres-reales.txt"
+
+sin_configurar

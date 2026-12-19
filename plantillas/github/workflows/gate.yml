@@ -1,0 +1,54 @@
+# Segunda corrida del gate, del lado de GitHub.
+#
+# El control principal sigue siendo el gate en la máquina (git gate y el hook de pre-push). Esto es
+# la red para cuando el hook no corrió: un push con --no-verify o un clon sin el kit instalado.
+#
+# Este archivo es del proyecto. Lo único que hay que completar es "Preparar": lo que tus pasos de
+# scripts/gate.pasos necesitan tener instalado. No agregues validaciones acá: van en gate.pasos,
+# para que la máquina y GitHub corran exactamente lo mismo.
+name: gate
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # el gate revisa commits: necesita la historia completa
+
+      # --- Preparar -------------------------------------------------------------------------
+      # Ejemplos; borrá los que no uses.
+      #
+      # - uses: actions/setup-java@v4
+      #   with: { distribution: temurin, java-version: '21', cache: maven }
+      #
+      # Datos privados del gate (los que usa requiere_privado). Se guardan como secreto del repo
+      # y se escriben en una carpeta temporal:
+      # - name: Datos privados
+      #   env:
+      #     NOMBRES_REALES: ${{ secrets.GATE_NOMBRES_REALES }}
+      #   run: |
+      #     mkdir -p "$RUNNER_TEMP/privado"
+      #     printf '%s\n' "$NOMBRES_REALES" > "$RUNNER_TEMP/privado/nombres-reales.txt"
+      # ---------------------------------------------------------------------------------------
+
+      - name: Gate
+        env:
+          GATE_CI_BASE: ${{ github.event.pull_request.base.sha }}
+          GATE_CI_ANTES: ${{ github.event.before }}
+          GATE_CI_PRINCIPAL: ${{ github.event.repository.default_branch }}
+          GATE_CI_RAMA: ${{ github.ref_name }}
+          GATE_DIR_PRIVADO: ${{ runner.temp }}/privado
+        run: sh scripts/gate-ci

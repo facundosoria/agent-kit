@@ -13,5 +13,5 @@ Esta página es el índice. Cada funcionalidad tiene su propio archivo en esta c
 ## Cómo entrar para probar
 
 - Levantar la app: `<comando>`
-- URL: `<http://localhost:...>`
+- URL de la app o de la API: `<http://localhost:...>`
 - Usuarios de prueba: `<usuario por rol y de dónde sale la clave; nunca claves reales acá>`

@@ -1,10 +1,32 @@
 #!/bin/sh
-# Instalado por agent-kit: no sale ningún push con el gate en rojo.
+# agent-kit:hook — archivo del kit. No lo edites: se reemplaza al actualizar el kit.
+# No sale ningún push con el gate en rojo.
+#
+# Vive en la carpeta de hooks de .git, que comparten todos los worktrees y todas las ramas. Por
+# eso también frena un push desde una rama que no tiene el kit.
 raiz=$(git rev-parse --show-toplevel)
 if [ ! -f "$raiz/scripts/gate" ]; then
-  echo "pre-push: falta scripts/gate" >&2
+  echo "pre-push: esta rama no tiene scripts/gate, así que no se puede verificar lo que sale." >&2
+  echo "          El push queda bloqueado. Si es a propósito: git push --no-verify" >&2
   exit 1
 fi
+
+# Git pasa por la entrada qué se está subiendo: una línea por rama, con el commit local y el
+# que ya tiene el remoto. Con eso se arma el rango de commits que salen, para que el gate
+# revise lo que se publica y no solo la carpeta de trabajo.
+remoto=$1
+ceros=0000000000000000000000000000000000000000
+locales=""
+while read -r _ref_local sha_local _ref_remoto _sha_remoto; do
+  [ "$sha_local" = "$ceros" ] && continue   # borrar una rama remota no sube nada
+  locales="$locales $sha_local"
+done
+
+if [ -z "$locales" ]; then
+  exit 0
+fi
+
 GATE_ORIGEN=pre-push
-export GATE_ORIGEN
+GATE_RANGO="$locales --not --remotes=$remoto"
+export GATE_ORIGEN GATE_RANGO
 exec sh "$raiz/scripts/gate" </dev/null

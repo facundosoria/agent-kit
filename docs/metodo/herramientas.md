@@ -20,7 +20,7 @@ de un servicio en la nube ni de un beneficio de estudiante.
 | Código duplicado | CPD de PMD (Java), `jscpd` (TypeScript) | Gratis | Falta. Se agrega si aparece el fallo de duplicación (decisión 0001) |
 | Secretos en el código | gitleaks | Gratis | Instalado en la máquina; falta sumarlo al gate |
 | Datos reales o sin anonimizar antes de un push | Comprobación propia en el gate (el repo es público) | Gratis | Falta |
-| Límite de tiempo del gate y registro de cada corrida | `scripts/gate` (a escribir en el kit) | Gratis | Falta |
+| Límite de tiempo del gate y registro de cada corrida | `scripts/gate` del kit | Gratis | Hecho en el kit; falta instalarlo |
 | Que el gate corra antes del push | Hook `pre-push` de Git | Gratis | Falta instalar (ya está en las plantillas) |
 | Cobertura | JaCoCo | Gratis | Solo se mide, no es gate (decisión del plan) |
 
@@ -39,7 +39,8 @@ de un servicio en la nube ni de un beneficio de estudiante.
 | Uso | Opción | Costo |
 |---|---|---|
 | Escribir y revisar código | Claude Code | Pago (suscripción actual) |
-| Alternativa a probar | GitHub Copilot, plan de estudiante | Gratis si está activo; ver abajo |
+| Segunda corrida del gate | GitHub Actions | Gratis en repos públicos; cupo de estudiante en privados. Armada en el kit (`--con-actions`); falta verla correr en GitHub |
+| GitHub Copilot | No se usa: se trabaja solo con Claude (decisión 0007) | — |
 | Lanzar y seguir varios agentes | Orca (instalado). El kit no depende de él: alcanza con `git worktree` | Ya está en la máquina |
 
 Roles, modelo y esfuerzo de cada agente: `docs/decisiones/0005-roles-gestor-y-modelos.md`.

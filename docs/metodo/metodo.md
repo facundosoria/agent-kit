@@ -99,6 +99,8 @@ Un comentario de revisión que se repite es una regla que falta.
 `docs/fallos.md` se llena a mano: si no se anota, la medida miente. Ver
 `docs/decisiones/0004-registro-de-fallos.md`.
 
+Cómo llega una mejora del kit a un proyecto ya instalado: `docs/decisiones/0006-gate-en-dos-archivos-y-version.md`.
+
 Quién hace cada paso, con qué gestor y con qué modelo: `docs/decisiones/0005-roles-gestor-y-modelos.md`.
 
 ## 9. Preguntas abiertas

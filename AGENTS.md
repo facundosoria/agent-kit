@@ -26,6 +26,7 @@ skills se cumplen) y guardrails (reglas que no se pueden saltar).
 - Las plantillas y skills nunca nombran un proyecto concreto.
 - No se agrega una pieza si no responde a un fallo observado o a una de las capas de arriba.
 - Cada decisión de diseño queda registrada con su motivo y lo que se descartó.
-- Nada depende de CI en la nube: todo corre en la máquina o los servidores de Facundo.
+- El gate local tiene que alcanzar solo. GitHub Actions se usa como segunda corrida del mismo gate,
+  nunca como único control (`docs/decisiones/0007-github-actions-y-solo-claude.md`).
 - Textos en español. Sin atribución a Claude en commits.
 - Probar `install.sh` en un repo descartable antes de dar por bueno un cambio.

@@ -168,7 +168,7 @@
 </div>
 
 <h3>Cómo se ve el gate</h3>
-<p>El gate muestra una línea por control y, si algo falla, solo la salida de ese control. Además anota cada corrida en un registro.</p>
+<p>Se corre con <code>git gate</code>. Muestra una línea por control y, si algo falla, solo la salida de ese control. Además anota cada corrida en un registro. Antes de un push lo corre solo el hook, y revisa los commits que están por salir, no solo la carpeta de trabajo.</p>
 <pre>ok     compilar               4s
 ok     arquitectura           6s
 FALLO  tests                  9s
@@ -238,7 +238,7 @@ GATE ROJO: falló "tests"</pre>
     <tr><td>Prototipo para las dudas</td><td>Responder una duda corriendo algo descartable.</td><td>pstack</td><td><span class="estado listo">En el flujo</span></td></tr>
     <tr><td>Una copia de trabajo por agente</td><td>Cada agente en su worktree, para que no se pisen.</td><td>Git</td><td><span class="estado listo">En el flujo</span></td></tr>
     <tr><td>Registro de decisiones</td><td>Cada decisión de diseño, con su motivo y lo que se descartó.</td><td>Propio</td><td><span class="estado listo">En uso</span></td></tr>
-    <tr><td>Revisión por otro agente</td><td>Quien revisa no escribió el código y tiene que correrlo.</td><td>Anthropic, pstack</td><td><span class="estado falta">Falta la skill</span></td></tr>
+    <tr><td>Revisión por otro agente</td><td>Quien revisa no escribió el código y tiene que correrlo.</td><td>Anthropic, pstack</td><td><span class="estado listo">Lista</span></td></tr>
     <tr><td>Detección de secretos</td><td>Un control que frena claves y contraseñas en el código.</td><td>gitleaks</td><td><span class="estado falta">Por proyecto</span></td></tr>
     <tr><td>Evals a ciegas</td><td>Probar si una instrucción mejora el resultado, con grupo de control.</td><td>pstack</td><td><span class="estado despues">Después</span></td></tr>
   </tbody>
@@ -247,7 +247,7 @@ GATE ROJO: falló "tests"</pre>
 
 <div class="junto">
 <h2>8. Herramientas, roles y modelos</h2>
-<p>Las capas duras usan solo herramientas gratuitas que corren en la propia máquina. Nada depende de un servicio en la nube.</p>
+<p>Las capas duras usan solo herramientas gratuitas que corren en la propia máquina. El gate local alcanza solo; GitHub Actions se va a sumar como segunda corrida del mismo gate, no como reemplazo.</p>
 <table>
   <thead><tr><th style="width:30%">Para</th><th>Herramienta</th><th style="width:20%">Costo</th></tr></thead>
   <tbody>
@@ -258,7 +258,7 @@ GATE ROJO: falló "tests"</pre>
     <tr><td>Secretos</td><td>gitleaks</td><td>Gratis</td></tr>
     <tr><td>Código duplicado</td><td>CPD de PMD y jscpd. Se suman solo si aparece el fallo</td><td>Gratis</td></tr>
     <tr><td>Agente que escribe y revisa</td><td>Claude Code</td><td>Suscripción</td></tr>
-    <tr><td>Segundo agente, para comparar</td><td>Copilot Student. Opcional y sin confirmar si está activo</td><td>Gratis para estudiantes</td></tr>
+    <tr><td>Segunda corrida del gate</td><td>GitHub Actions. Armada; falta verla correr en GitHub</td><td>Gratis en repos públicos; cupo de estudiante en privados</td></tr>
   </tbody>
 </table>
 </div>
@@ -312,6 +312,7 @@ GATE ROJO: falló "tests"</pre>
 </div>
 <p>Para sumar un proyecto se corre el instalador una vez. Copia las plantillas que falten y nunca pisa un archivo que ya existe. Recién instalado, el gate falla a propósito, porque un gate que pasa sin verificar nada es peor que no tenerlo.</p>
 <pre>sh D:/agent-kit/install.sh D:/ruta/al/repo</pre>
+<p>El gate tiene dos archivos: el motor, que es del kit, y los pasos, que son del proyecto. Por eso una mejora del kit se lleva a un proyecto ya instalado sin perder nada: se corrige en el kit, se le pone número de versión y se corre el instalador con <code>--actualizar</code>, que reemplaza solo los archivos del kit.</p>
 
 <div class="junto">
 <h2>10. Cómo crece</h2>
@@ -356,6 +357,7 @@ GATE ROJO: falló "tests"</pre>
   <thead><tr><th style="width:8%">Orden</th><th>Qué</th><th style="width:26%">De quién depende</th></tr></thead>
   <tbody>
     <tr><td>1</td><td>Definir cómo se anotan las dos medidas que no salen del gate. <b>Hecho.</b></td><td>Del kit</td></tr>
+    <tr><td></td><td>Versión 0.2: ocho arreglos que salieron del primer intento de instalarlo en AulaQuest, y forma de actualizar un proyecto. <b>Hecho.</b></td><td>Del kit</td></tr>
     <tr><td>2</td><td>Decidir si el kit es personal o para el grupo. <b>Decidido:</b> personal por ahora.</td><td>De Facundo</td></tr>
     <tr><td>3</td><td>Datos de la tesis: carrera, nivel y formato.</td><td>De Facundo</td></tr>
     <tr><td>4</td><td>Instalar el kit en AulaQuest y hacer el piloto (guía 2). El kit ya está cerrado; AulaQuest no se toca hasta que Facundo lo indique.</td><td>De Facundo</td></tr>

@@ -14,15 +14,18 @@ Un repo "habla agent-kit" cuando tiene esto:
 |---|---|
 | `AGENTS.md` | Qué es el proyecto, arquitectura, comandos y reglas, en una página |
 | `CLAUDE.md` | Solo importa `AGENTS.md`, para que Claude Code lo lea |
-| `scripts/gate` | Un único comando que dice si el cambio está bien (guardrail y feedback loop). Muestra solo lo que falló y registra cada corrida |
-| `.githooks/pre-push` | Corre el gate antes de cada push; si está rojo, no sale |
+| `scripts/gate` | El motor del gate: un único comando (`git gate`) que dice si el cambio está bien. Muestra solo lo que falló y registra cada corrida. Es del kit: no se edita |
+| `scripts/gate.pasos` | Los pasos del gate de ese proyecto. Es del proyecto: el kit nunca lo pisa |
+| Hook `pre-push` (en `.git/hooks`) | Corre el gate antes de cada push, sobre lo que sale; si está rojo, no sale |
+| `.agent-kit-version` | Qué versión del kit tiene instalada |
 | `docs/specs/<trabajo>/` | `spec.md`, `plan.md` y `tareas.md` de cada trabajo |
+| `docs/revision.md` | Cómo revisa un agente el cambio de otro: lo corre y demuestra cada hallazgo |
 | `docs/fallos.md` | Una fila por cada corrección a un agente. Dice cuándo un fallo se repite y mide la ayuda humana por tarea |
 | `docs/mapa-funcionalidades/` | Un archivo por funcionalidad: cómo se llega, cómo se prueba y qué prueba que funciona |
 
 Los tres mecanismos quedan así:
 
-- **Guardrails:** `scripts/gate` + `pre-push` + reglas de arquitectura ejecutables dentro del gate.
+- **Guardrails:** el gate + `pre-push` + reglas de arquitectura ejecutables dentro del gate.
 - **Feedback loop:** el agente corre el gate y prueba la app (con el mapa) antes de decir "listo".
 - **Evals:** solo para las skills de este kit, que son las que se usan en todos lados.
 
@@ -35,8 +38,30 @@ sh D:/agent-kit/install.sh D:/ruta/al/repo
 ```
 
 El instalador copia las plantillas que falten y **nunca pisa un archivo que ya existe**.
-Después hay que completar `AGENTS.md` y configurar `scripts/gate`: recién instalado, el gate
+Después hay que completar `AGENTS.md` y configurar `scripts/gate.pasos`: recién instalado, el gate
 falla a propósito, porque un gate que pasa sin verificar nada es peor que no tenerlo.
+
+## Actualizar un proyecto
+
+```sh
+sh D:/agent-kit/install.sh --actualizar D:/ruta/al/repo
+```
+
+Reemplaza solo los archivos del kit (el motor del gate y el hook). `AGENTS.md`, los pasos del gate
+y `docs/` no se tocan. Qué cambió en cada versión: `CHANGELOG.md`.
+
+Una mejora que aparece en un proyecto se corrige acá, nunca solo en el proyecto, y después se
+lleva con `--actualizar`.
+
+## GitHub Actions (opcional)
+
+```sh
+sh D:/agent-kit/install.sh --con-actions D:/ruta/al/repo
+```
+
+Suma una segunda corrida del mismo gate en GitHub, para cuando el hook no corrió. El gate local
+sigue siendo el control principal. Hay que completar la sección "Preparar" de
+`.github/workflows/gate.yml` con lo que necesitan los pasos del proyecto.
 
 ## Qué hay acá
 
@@ -45,6 +70,12 @@ falla a propósito, porque un gate que pasa sin verificar nada es peor que no te
 
 ## Pendiente
 
-- Skill global de SDD que lea el contrato del proyecto (generalizar `sdd-orca`).
-- Skill global de revisión (generalizar `revisar-pr`).
-- Evals de esas skills.
+Esto no se puede cerrar sin haber usado el kit en un proyecto real:
+
+- Evals: probar con un grupo de control si `docs/revision.md` y las plantillas de specs mejoran el
+  resultado, y borrar lo que no.
+- Convertir en skill lo que se repita igual en varios proyectos.
+- Un comando que calcule las medidas a partir del registro del gate y de `docs/fallos.md`.
+- Ver correr la segunda corrida en GitHub Actions.
+
+Ideas evaluadas que no entran todavía: `docs/decisiones/0008-ideas-evaluadas.md`.

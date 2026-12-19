@@ -1,15 +1,28 @@
 #!/bin/sh
+# agent-kit:motor — archivo del kit. No lo edites: se reemplaza al actualizar el kit.
+# Los pasos del proyecto van en scripts/gate.pasos.
+#
 # Gate del proyecto: el único comando que dice si un cambio está bien.
 # Lo corren los agentes antes de decir "listo" y el hook pre-push antes de cada push.
-# Uso: sh scripts/gate
+#
+# Uso:  git gate [--agente=<quién>] [--tarea=<spec>/T<n>]
+#       sh scripts/gate [--agente=<quién>] [--tarea=<spec>/T<n>]
 #
 # Muestra una línea por paso y, si un paso falla, solo la salida de ese paso.
 # Cada corrida queda anotada en un registro (una línea por corrida), compartido entre worktrees.
-# Opcional: GATE_AGENTE (quién lo corre) y GATE_TAREA (para qué tarea) quedan en el registro.
 set -eu
 cd "$(git rev-parse --show-toplevel)"
 
-# Límite de tiempo del gate entero, en segundos. Si se pasa, el gate queda rojo. 0 = sin límite.
+for arg in "$@"; do
+  case $arg in
+    --agente=*) GATE_AGENTE=${arg#--agente=} ;;
+    --tarea=*)  GATE_TAREA=${arg#--tarea=} ;;
+    *) echo "gate: opción desconocida: $arg" >&2; exit 2 ;;
+  esac
+done
+
+# Límite de tiempo del gate entero, en segundos. Si se pasa, queda rojo. 0 = sin límite.
+# Se cambia en scripts/gate.pasos.
 LIMITE_S=0
 # Cuántas líneas de la salida de un paso fallido se muestran (la salida completa queda guardada).
 LINEAS=${GATE_LINEAS:-150}
@@ -17,10 +30,25 @@ LINEAS=${GATE_LINEAS:-150}
 DIR_REGISTRO=${GATE_DIR_REGISTRO:-$(git rev-parse --git-common-dir)/agent-kit}
 REGISTRO=$DIR_REGISTRO/gate-corridas.tsv
 ULTIMA_FALLA=$DIR_REGISTRO/gate-ultima-falla.log
+# Datos que el gate necesita y que no pueden estar en el repo (por ejemplo, la lista de nombres
+# reales que no deben publicarse). Viven dentro de .git: los comparten los worktrees y no se suben.
+PRIVADO=${GATE_DIR_PRIVADO:-$DIR_REGISTRO/privado}
 mkdir -p "$DIR_REGISTRO"
 if [ ! -f "$REGISTRO" ]; then
   printf 'fecha\torigen\trama\tcommit\tresultado\tduracion_s\tpaso_fallido\tpasos\tagente\ttarea\n' > "$REGISTRO"
 fi
+
+# Qué commits revisar además de la carpeta de trabajo. En un push, el hook pone acá los que
+# salen. A mano, son los commits locales que todavía no están en ningún remoto.
+# Se usa así:  git log $GATE_RANGO   (sin comillas; puede estar vacío en un repo sin commits)
+if [ -z "${GATE_RANGO+x}" ]; then
+  if git rev-parse -q --verify HEAD >/dev/null 2>&1; then
+    GATE_RANGO="HEAD --not --remotes"
+  else
+    GATE_RANGO=""
+  fi
+fi
+export GATE_RANGO PRIVADO
 
 inicio=$(date +%s)
 pasos=""
@@ -38,6 +66,13 @@ registrar() {
     "$(date +%Y-%m-%dT%H:%M:%S%z)" "${GATE_ORIGEN:-manual}" "$rama" "$commit" \
     "$1" "$(($(date +%s) - inicio))" "${2:--}" "${pasos:--}" \
     "$(limpio "${GATE_AGENTE:--}")" "$(limpio "${GATE_TAREA:--}")" >> "$REGISTRO"
+}
+
+# rojo <motivo corto> <mensaje>
+rojo() {
+  registrar rojo "$1"
+  printf '\nGATE ROJO: %s\n' "$2"
+  exit 1
 }
 
 # paso <nombre> <comando...>
@@ -59,37 +94,64 @@ paso() {
     printf '(últimas %s de %s líneas; completa en %s)\n\n' "$LINEAS" "$total" "$ULTIMA_FALLA"
   fi
   tail -n "$LINEAS" "$salida"
-  registrar rojo "$nombre"
-  printf '\nGATE ROJO: falló "%s"\n' "$nombre"
-  exit 1
+  rojo "$nombre" "falló \"$nombre\""
+}
+
+# saltear <nombre> <motivo>: deja anotado que un paso no corrió y por qué, para que un verde sin
+# tests no parezca un verde con tests.
+saltear() {
+  pasos="${pasos:+$pasos;}$1=salteado"
+  printf 'salto  %-22s (%s)\n' "$1" "$2"
+}
+
+# archivos_que_salen: lo que puede llegar a publicarse. Los archivos de los commits de
+# $GATE_RANGO más los cambios sin commitear en archivos versionados. No incluye archivos nuevos
+# sin seguimiento: esos no salen en un push.
+archivos_que_salen() {
+  {
+    if [ -n "$GATE_RANGO" ]; then git log --name-only --pretty=format: $GATE_RANGO; fi
+    if git rev-parse -q --verify HEAD >/dev/null 2>&1; then git diff --name-only HEAD --; fi
+  } | sed '/^$/d' | sort -u
+}
+
+# archivos_en_trabajo: lo anterior más los archivos nuevos sin seguimiento (salvo los ignorados).
+# Sirve para decidir qué probar, no qué se publica.
+archivos_en_trabajo() {
+  { archivos_que_salen; git ls-files --others --exclude-standard; } | sort -u
+}
+
+# requiere_privado <archivo>: el gate queda rojo si falta ese dato privado.
+# Un control que no tiene con qué comparar no puede pasar en silencio.
+requiere_privado() {
+  [ -e "$PRIVADO/$1" ] || rojo "dato privado: $1" "falta el dato privado \"$1\" en $PRIVADO"
 }
 
 sin_configurar() {
   registrar sin-configurar
-  echo "GATE SIN CONFIGURAR: definí al menos un paso en scripts/gate y borrá la línea 'sin_configurar'."
+  echo "GATE SIN CONFIGURAR: definí al menos un paso en scripts/gate.pasos y borrá la línea 'sin_configurar'."
   exit 1
 }
 
-# --- Configurar: un `paso` por verificación, del más rápido al más lento. ---
-# El gate entero tiene que ser rápido; si tarda, nadie lo corre.
-#
-# paso "compilar"      ./mvnw -q -DskipTests compile
-# paso "arquitectura"  ./mvnw -q test -Dtest='*ArchTest'
-# paso "tests"         ./mvnw -q test
-# paso "lint front"    npm --prefix frontend run lint
+# En un push, el gate prueba la carpeta de trabajo. Si tiene cambios sin commitear en archivos
+# versionados, estaría probando otra cosa que lo que sale.
+if [ "${GATE_ORIGEN:-}" = pre-push ] && git rev-parse -q --verify HEAD >/dev/null 2>&1; then
+  if ! git diff --quiet HEAD -- 2>/dev/null; then
+    rojo "cambios sin commitear" "hay cambios sin commitear: el gate probaría algo distinto de lo que sale. Hacé commit o guardalos con 'git stash'."
+  fi
+fi
 
-sin_configurar
-
-# --- Fin de la configuración. ---
+[ -f scripts/gate.pasos ] || rojo "falta gate.pasos" "falta scripts/gate.pasos"
+. ./scripts/gate.pasos
 
 # Un gate que pasa sin verificar nada es peor que no tenerlo.
-[ -n "$pasos" ] || sin_configurar
+case ";$pasos;" in
+  *=[0-9]*s\;*) ;;
+  *) sin_configurar ;;
+esac
 
 total=$(($(date +%s) - inicio))
 if [ "$LIMITE_S" -gt 0 ] && [ "$total" -gt "$LIMITE_S" ]; then
-  registrar rojo "limite de tiempo"
-  printf '\nGATE ROJO: tardó %ss y el límite es %ss\n' "$total" "$LIMITE_S"
-  exit 1
+  rojo "limite de tiempo" "tardó ${total}s y el límite es ${LIMITE_S}s"
 fi
 registrar verde
 printf '\nGATE VERDE (%ss)\n' "$total"

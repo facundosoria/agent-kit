@@ -2,8 +2,8 @@
 
 <Una o dos frases: qué es y para quién.>
 
-Mantené este archivo en una página. Si una regla se puede verificar con código, va al gate y
-no acá.
+Mantené este archivo en una página. Si una regla se puede verificar con código, va al gate
+(`scripts/gate.pasos`) y no acá.
 
 ## Arquitectura
 
@@ -14,7 +14,7 @@ parte hable con otra.>
 
 | Para | Comando |
 |---|---|
-| Verificar un cambio (gate) | `sh scripts/gate` |
+| Verificar un cambio (gate) | `git gate` |
 | Levantar la app | `<comando>` |
 | Tests de una sola parte | `<comando>` |
 
@@ -33,13 +33,14 @@ se rompe dos veces, pasa a ser un control del gate.
 1. Todo trabajo que no sea trivial tiene su carpeta en `docs/specs/<trabajo>/` con `spec.md`,
    `plan.md` y `tareas.md` (plantillas en `docs/specs/_plantilla/`).
 2. Cada tarea dice qué puede tocar. No toques nada fuera de eso; si hace falta, avisá.
-3. Antes de decir que algo está listo: corré `sh scripts/gate`, probá el cambio en la app y
+3. Antes de decir que algo está listo: corré `git gate`, probá el cambio (en la app, o contra el endpoint si no hay pantalla) y
    mostrá la evidencia que pide la tarea. Para encontrar una funcionalidad, mirá
    `docs/mapa-funcionalidades/`.
 4. Si el gate está rojo, se arregla el código. No se debilita el gate ni se usa
    `git push --no-verify`.
 5. Si agregás o movés una funcionalidad, actualizá el mapa en el mismo cambio.
-6. Si una persona o la revisión te corrigen algo, agregá una fila en `docs/fallos.md` en el mismo
+6. Si te toca revisar el cambio de otro, seguí `docs/revision.md`.
+7. Si una persona o la revisión te corrigen algo, agregá una fila en `docs/fallos.md` en el mismo
    cambio. Si esa clase de fallo ya estaba anotada, avisá: toca convertirla en regla.
-7. Al correr el gate para una tarea, indicá quién sos y cuál es:
-   `GATE_AGENTE=<nombre> GATE_TAREA=<spec>/T<n> sh scripts/gate`.
+8. Al correr el gate para una tarea, indicá quién sos y cuál es:
+   `git gate --agente=<nombre> --tarea=<spec>/T<n>`.

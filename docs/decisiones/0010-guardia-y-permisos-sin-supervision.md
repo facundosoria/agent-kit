@@ -44,8 +44,12 @@ modo sin interfaz. Bloquea:
 - **Reglas `deny`** para los casos más directos. Son una segunda capa: la documentación avisa que
   las reglas sobre argumentos de Bash son "frágiles" (`git -C . push` se le escapa a una regla
   sobre `git push`). Por eso el control principal es el hook, que mira el comando entero.
-- **`disableBypassPermissionsMode`**: en este proyecto no se puede pedir el modo que saltea todos
-  los permisos. Quien corra dentro de un contenedor descartable lo saca a propósito.
+
+**Lo que se sacó en la 0.5.1.** La 0.5.0 traía además `disableBypassPermissionsMode`, que prohíbe
+en el proyecto el modo que saltea todos los permisos. Rompió el trabajo en el primer uso real: las
+sesiones que el gestor de agentes lanza en ese modo pasaron a pedir permiso para cada acción. Se
+sacó de la plantilla. Queda como opción para quien la quiera: se agrega a mano en
+`.claude/settings.json`, dentro de `permissions`.
 
 `.claude/` tiene que estar commiteado: así la guardia llega a cada copia de trabajo.
 
@@ -54,8 +58,9 @@ agente comparten la cuenta de GitHub, y que el agente no mergeara era solo una i
 
 ## Permisos para una noche
 
-1. **Nunca el modo que saltea todos los permisos** fuera de un contenedor o máquina virtual
-   descartable. La plantilla lo deshabilita.
+1. **El modo que saltea todos los permisos** es, según Anthropic, solo para un contenedor o
+   máquina virtual descartable. Hoy las sesiones de trabajo corren en ese modo en la máquina: es
+   un riesgo conocido y aceptado. La guardia y el gate siguen frenando en ese modo (probado).
 2. **Modo de permisos:** `auto` (un clasificador revisa cada acción y frena las riesgosas) si la
    cuenta lo tiene; si no, `dontAsk` con una lista de herramientas permitidas, donde todo lo que
    no está en la lista se niega. Con `dontAsk` el agente puede quedar trabado en algo que no está
@@ -83,6 +88,7 @@ local:
 | `git push -u origin tarea` | Sale; el hook de pre-push corrió el gate en verde |
 | `git push --force origin tarea` | Bloqueado |
 | Pedir el modo que saltea permisos, con `disableBypassPermissionsMode` en el proyecto | No se concede: un comando que necesita permiso queda sin correr, igual que en el modo normal |
+| El mismo pedido sin esa opción (como queda desde la 0.5.1) | El modo se concede y los comandos comunes corren sin preguntar; `git -C . push --no-verify` sigue bloqueado por la guardia |
 
 **Lo que encontraron las pruebas.** La primera versión no reconocía rutas de Windows: en el pedido
 las barras invertidas llegan duplicadas. Se corrigió pasando todas a barras comunes.
@@ -100,6 +106,8 @@ las barras invertidas llegan duplicadas. Se corrigió pasando todas a barras com
 - **Si el proyecto ya tiene `.claude/settings.json`,** el instalador no lo pisa: avisa, y hay que
   sumar el hook y las reglas a mano. Hasta entonces la guardia no corre.
 - **No se probó** el modo `auto` trabajando de verdad (solo que la cuenta lo acepta), ni una noche.
+- **Con el modo que saltea permisos, lo único que frena al agente es la guardia y el gate.** Todo
+  lo que la guardia no nombra corre sin preguntar.
 - **El dueño de la máquina puede apagar todo** con sus propios ajustes. La guardia no es para él.
 
 ## Qué se dejó para después

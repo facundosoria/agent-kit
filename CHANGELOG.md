@@ -2,6 +2,18 @@
 
 Cada versión dice qué agrega y qué fallo la motivó. El detalle está en `docs/decisiones/`.
 
+## 0.5.1 — 2026-12-19
+
+Primer fallo del kit visto en uso real, en AulaQuest.
+
+- Corregido: `.claude/settings.json` prohibía el modo que saltea todos los permisos
+  (`disableBypassPermissionsMode`). Las sesiones lanzadas en ese modo pasaron a pedir permiso para
+  cada acción. Se sacó de la plantilla; queda como opción manual.
+- Comprobado: con ese modo activo, la guardia sigue bloqueando.
+
+**Al actualizar desde 0.5.0:** `.claude/settings.json` es del proyecto y el instalador no lo
+toca. Hay que borrar a mano la línea `"disableBypassPermissionsMode": "disable"`.
+
 ## 0.5.0 — 2026-12-19
 
 Sale de comparar el kit con lo que recomienda Anthropic. Decisión
@@ -10,7 +22,7 @@ Sale de comparar el kit con lo que recomienda Anthropic. Decisión
 - La guardia: hook `PreToolUse` de Claude Code que bloquea saltear o forzar un push, mergear,
   cambiar la protección de la rama y tocar los hooks. Antes eran solo instrucciones.
 - `.claude/settings.json`: carga la guardia, suma reglas `deny` y prohíbe el modo que saltea
-  todos los permisos.
+  todos los permisos (esto último se sacó en la 0.5.1).
 - Reglas para correr agentes sin supervisión.
 - Probado con Claude Code real en Windows.
 

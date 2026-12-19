@@ -18,8 +18,8 @@ de un servicio en la nube ni de un beneficio de estudiante.
 | Tests unitarios y de integración | JUnit 5, Testcontainers (PostgreSQL), Surefire y Failsafe | Gratis | Ya está |
 | Flujos punta a punta | Playwright | Gratis | Ya está en el front; falta elegir los 10 a 15 flujos |
 | Código duplicado | CPD de PMD (Java), `jscpd` (TypeScript) | Gratis | Falta. Se agrega si aparece el fallo de duplicación (decisión 0001) |
-| Secretos en el código | gitleaks | Gratis | Instalado en la máquina; falta sumarlo al gate |
-| Datos reales o sin anonimizar antes de un push | Comprobación propia en el gate (el repo es público) | Gratis | Falta |
+| Secretos en lo que sale | gitleaks, con la función `secretos` del gate. Paso obligatorio (decisión 0009) | Gratis | Instalado en la máquina; falta sumar el paso a su `gate.pasos` |
+| Datos reales o sin anonimizar en lo que sale | Función `sin_terminos` del gate, contra una lista privada (decisión 0009) | Gratis | Hecho en el kit; falta la lista de términos y sumar el paso |
 | Límite de tiempo del gate y registro de cada corrida | `scripts/gate` del kit | Gratis | Hecho en el kit; falta instalarlo |
 | Que el gate corra antes del push | Hook `pre-push` de Git | Gratis | Falta instalar (ya está en las plantillas) |
 | Cobertura | JaCoCo | Gratis | Solo se mide, no es gate (decisión del plan) |

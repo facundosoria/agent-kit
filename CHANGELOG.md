@@ -2,6 +2,25 @@
 
 Cada versión dice qué agrega y qué fallo la motivó. El detalle está en `docs/decisiones/`.
 
+## 0.3.0 — 2026-12-19
+
+Controles de publicación en el motor del gate. Es el primer paso para que el agente haga commit y
+push solo y la persona decida solo el merge. Decisión
+[0009](docs/decisiones/0009-commit-y-push-automaticos.md).
+
+- `secretos`: control listo para usar, con gitleaks. Mira los commits que salen, los merges y los
+  cambios sin commitear. No muestra el secreto.
+- `sin_terminos <lista>`: control de anonimización contra una lista privada. Mira líneas
+  agregadas, nombres de archivo y mensajes de commit. No muestra el término.
+- `PASOS_OBLIGATORIOS` (por defecto `secretos`): si un paso obligatorio no corrió, no hay verde.
+- Corregido: en un push, el ejemplo de gitleaks de la 0.2 revisaba cero commits y quedaba verde.
+  El hook armaba el rango con un espacio adelante. Se corrigió en el hook y en el motor.
+- Corregido: un secreto agregado al resolver un merge no se veía.
+
+**Al actualizar desde 0.2:** el gate queda rojo hasta que `scripts/gate.pasos` tenga
+`paso "secretos" secretos`. Si el proyecto usaba el ejemplo anterior
+(`gitleaks git ... --log-opts="$GATE_RANGO"`), reemplazarlo por esa línea.
+
 ## 0.2.1 — 2026-12-19
 
 La segunda corrida del gate se probó en GitHub de verdad, en un repo privado descartable.

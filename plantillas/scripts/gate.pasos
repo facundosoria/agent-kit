@@ -14,9 +14,13 @@
 #   archivos_en_trabajo          lo anterior más los archivos nuevos sin seguimiento
 #   requiere_privado <archivo>   rojo si falta ese dato privado
 #   $PRIVADO                     carpeta de datos privados del gate (dentro de .git, no se sube)
+#   secretos                     control: claves y tokens en lo que sale (usa gitleaks)
+#   sin_terminos <lista>         control: ningún término de la lista en lo que sale
+#   PASOS_OBLIGATORIOS="secretos"   pasos sin los que no hay verde (nombres sin espacios).
+#                                En un repo público con datos reales: "secretos anonimizacion"
 #
 # Ejemplos:
-#   paso "secretos"      gitleaks git --no-banner --redact --log-opts="$GATE_RANGO"
+#   paso "secretos"      secretos
 #   paso "compilar"      ./mvnw -q -DskipTests compile
 #   paso "arquitectura"  ./mvnw -q test -Dtest='*ArchTest'
 #   paso "tests"         ./mvnw -q test
@@ -28,7 +32,7 @@
 #     saltear "tests" "backend sin cambios"
 #   fi
 #
-#   requiere_privado nombres-reales.txt
-#   paso "anonimizacion" sh scripts/anonimizacion "$PRIVADO/nombres-reales.txt"
+#   requiere_privado terminos-privados.txt
+#   paso "anonimizacion" sin_terminos "$PRIVADO/terminos-privados.txt"
 
 sin_configurar

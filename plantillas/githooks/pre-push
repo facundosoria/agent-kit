@@ -19,7 +19,7 @@ ceros=0000000000000000000000000000000000000000
 locales=""
 while read -r _ref_local sha_local _ref_remoto _sha_remoto; do
   [ "$sha_local" = "$ceros" ] && continue   # borrar una rama remota no sube nada
-  locales="$locales $sha_local"
+  locales="${locales:+$locales }$sha_local"
 done
 
 if [ -z "$locales" ]; then

@@ -41,6 +41,10 @@ El instalador copia las plantillas que falten y **nunca pisa un archivo que ya e
 Después hay que completar `AGENTS.md` y configurar `scripts/gate.pasos`: recién instalado, el gate
 falla a propósito, porque un gate que pasa sin verificar nada es peor que no tenerlo.
 
+El gate no queda verde sin el paso `secretos` (necesita [gitleaks](https://github.com/gitleaks/gitleaks)
+instalado). En un repo público con datos reales se suma `anonimizacion`, contra una lista privada
+de términos. Los dos controles vienen en el motor: `docs/decisiones/0009-commit-y-push-automaticos.md`.
+
 ## Actualizar un proyecto
 
 ```sh

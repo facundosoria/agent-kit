@@ -1,7 +1,7 @@
 # 0007 — GitHub Actions como segunda corrida, y solo Claude como agente
 
-Fecha: 2026-12-19. Decidido por Facundo. La parte de Actions está armada y probada en la máquina,
-simulando lo que hace GitHub. **Todavía no corrió en GitHub de verdad.**
+Fecha: 2026-12-19. Decidido por Facundo. La parte de Actions está armada y probada en GitHub, en
+un repo privado descartable que ya se borró. Todavía no se usó en un proyecto real.
 
 ## GitHub Actions: sí, como segunda corrida del mismo gate
 
@@ -38,8 +38,24 @@ Education. No se comprobó que la cuenta tenga el beneficio activo.
 
 Probado en un clon limpio, sin hook ni alias, con los cinco casos y con el dato privado ausente.
 
-**Qué falta.** Verlo correr en GitHub. Lo que solo se ve ahí: que la versión de las acciones
-usadas (`actions/checkout@v4`) siga vigente, cuánto tarda y cuánto cupo gasta.
+**Prueba en GitHub (2026-12-19).** Cuatro corridas reales:
+
+| Caso | Commits que revisó | Resultado |
+|---|---|---|
+| Primer push de la rama principal | Todos | Verde |
+| Push a una rama que ya existía | Solo los nuevos | Verde |
+| Rama nueva, subida con `--no-verify`, con un dato sin anonimizar | Los de la rama contra la principal | Rojo, como debía |
+| Pull request de esa rama | Los que agrega sobre su base | Rojo, como debía |
+
+El dato privado llegó como secreto del repo. Cada corrida tardó unos 12 segundos con pasos
+triviales; con Java y tests va a tardar más y hay que medirlo en cada proyecto.
+
+**Lo que la prueba encontró.** La plantilla usaba `actions/checkout@v4`, que GitHub ya marca como
+obsoleta. Se corrigió a `v7`. Las versiones de las acciones hay que revisarlas cada tanto.
+
+**Cuidado al escribir los pasos.** Cuando un control falla, su salida queda en el registro de la
+corrida, y en un repo público ese registro lo ve cualquiera. Un control de anonimización no debe
+imprimir el dato que encontró: solo el archivo y la línea.
 
 **Límite.** El registro de corridas de Actions se pierde al terminar cada corrida: las medidas
 salen del registro local.

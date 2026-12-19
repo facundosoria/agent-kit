@@ -2,6 +2,15 @@
 
 Cada versión dice qué agrega y qué fallo la motivó. El detalle está en `docs/decisiones/`.
 
+## 0.2.1 — 2026-12-19
+
+La segunda corrida del gate se probó en GitHub de verdad, en un repo privado descartable.
+
+- Corregido: la plantilla usaba `actions/checkout@v4`, que GitHub marca como obsoleta. Pasa a
+  `v7` (y `setup-java` a `v6`), las vigentes al 2026-12-19.
+- Comprobado en GitHub: primer push, push a una rama que ya existía, rama nueva y pull request.
+  Un push hecho con `--no-verify` que llevaba un dato sin anonimizar quedó en rojo.
+
 ## 0.2.0 — 2026-12-19
 
 Primer cambio que nace del uso: el agente de AulaQuest leyó el kit, intentó instalarlo y reportó

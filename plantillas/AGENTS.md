@@ -1,0 +1,45 @@
+# <Nombre del proyecto>
+
+<Una o dos frases: qué es y para quién.>
+
+Mantené este archivo en una página. Si una regla se puede verificar con código, va al gate y
+no acá.
+
+## Arquitectura
+
+<Stack, cómo se divide el código (módulos, capas) y cuál es la única forma permitida de que una
+parte hable con otra.>
+
+## Comandos
+
+| Para | Comando |
+|---|---|
+| Verificar un cambio (gate) | `sh scripts/gate` |
+| Levantar la app | `<comando>` |
+| Tests de una sola parte | `<comando>` |
+
+## Reglas que no se rompen
+
+Cada regla dice qué la hace cumplir. Una regla que solo vive en este archivo se puede olvidar: si
+se rompe dos veces, pasa a ser un control del gate.
+
+| Regla | Qué la hace cumplir |
+|---|---|
+| <Ej.: un módulo solo entra a otro por su paquete `spi`.> | <Ej.: test de arquitectura, paso "arquitectura" del gate> |
+| <Regla 2.> | <solo este archivo> |
+
+## Cómo se trabaja
+
+1. Todo trabajo que no sea trivial tiene su carpeta en `docs/specs/<trabajo>/` con `spec.md`,
+   `plan.md` y `tareas.md` (plantillas en `docs/specs/_plantilla/`).
+2. Cada tarea dice qué puede tocar. No toques nada fuera de eso; si hace falta, avisá.
+3. Antes de decir que algo está listo: corré `sh scripts/gate`, probá el cambio en la app y
+   mostrá la evidencia que pide la tarea. Para encontrar una funcionalidad, mirá
+   `docs/mapa-funcionalidades/`.
+4. Si el gate está rojo, se arregla el código. No se debilita el gate ni se usa
+   `git push --no-verify`.
+5. Si agregás o movés una funcionalidad, actualizá el mapa en el mismo cambio.
+6. Si una persona o la revisión te corrigen algo, agregá una fila en `docs/fallos.md` en el mismo
+   cambio. Si esa clase de fallo ya estaba anotada, avisá: toca convertirla en regla.
+7. Al correr el gate para una tarea, indicá quién sos y cuál es:
+   `GATE_AGENTE=<nombre> GATE_TAREA=<spec>/T<n> sh scripts/gate`.

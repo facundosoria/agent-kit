@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>El método aplicado a AulaQuest Remaster</title>
+<link rel="stylesheet" href="../../guia.css">
+<style>
+  .modulos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5pt; }
+  .modulos .caja { padding: 4pt 6pt; font-size: 8.3pt; line-height: 1.3; }
+  .modulos .caja b { font: 600 9pt Consolas, "Courier New", monospace; }
+  .paquetes { display: grid; grid-template-columns: 1.25fr repeat(4, 1fr); gap: 5pt; }
+  .paquetes .caja { padding: 5pt 6pt; font-size: 8.4pt; line-height: 1.3; }
+  .paquetes .caja b { font: 600 9.2pt Consolas, "Courier New", monospace; }
+</style>
+</head>
+<body>
+
+<section class="portada">
+  <div class="sobre">agent-kit · guía 2 de 2</div>
+  <h1>El método aplicado a AulaQuest Remaster</h1>
+  <p class="bajada">De dónde parte el proyecto, qué barreras ya tiene, cuáles faltan y cómo se hace el primer trabajo con el método.</p>
+  <dl>
+    <dt>Para quién</dt><dd>Guía propia. Se lee después de la guía 1 (el método).</dd>
+    <dt>Fecha</dt><dd>19 de diciembre de 2026</dd>
+    <dt>Estado</dt><dd>El kit todavía <strong>no está instalado</strong> en AulaQuest. Esta guía muestra lo que ya existe y lo que se propone.</dd>
+    <dt>Fuente de los datos</dt><dd><code>docs/remaster/PLAN.md</code> del repo de AulaQuest y el código de <code>backend/</code>.</dd>
+  </dl>
+  <ol class="indice">
+    <li>En pocas palabras</li>
+    <li>El punto de partida</li>
+    <li>La arquitectura nueva</li>
+    <li>Las barreras</li>
+    <li>El gate de AulaQuest</li>
+    <li>El mapa de funcionalidades</li>
+    <li>El piloto</li>
+    <li>Las etapas</li>
+    <li>Pasos para empezar</li>
+  </ol>
+</section>
+
+<div class="junto">
+<h2 style="margin-top:0">1. En pocas palabras</h2>
+<p>AulaQuest se está rehaciendo: de 14 microservicios a un solo backend dividido en módulos. La estructura nueva ya es una arquitectura pensada para agentes, y sus reglas ya se comprueban con tests. Lo que falta es el resto del arnés: el contrato escrito, el gate único, el hook y la medición.</p>
+
+<figure>
+  <div class="fila">
+    <div class="caja dura"><b>Ya está</b>· Esqueleto del backend con 16 módulos<br>· 15 reglas de arquitectura con ArchUnit<br>· Tests de estructura y de presupuesto de Spring<br>· 34 tests que pasan en 9 segundos</div>
+    <div class="caja blanda"><b>Falta instalar del kit</b>· <code>AGENTS.md</code> del proyecto<br>· Gate único con registro<br>· Hook de pre-push<br>· Mapa de funcionalidades</div>
+    <div class="caja roja"><b>Falta construir</b>· Control de secretos en el gate<br>· Control de datos sin anonimizar<br>· Reglas de fronteras del front<br>· Migrar los 15 módulos de negocio</div>
+  </div>
+  <figcaption>Figura 1. Estado de AulaQuest frente al método. Los 34 tests se corrieron el 19 de diciembre de 2026.</figcaption>
+</figure>
+</div>
+
+<div class="junto">
+<h2>2. El punto de partida</h2>
+<p>Estos números explican por qué hace falta un método y no solo más agentes.</p>
+<table>
+  <thead><tr><th style="width:40%">Dato</th><th style="width:22%">Valor</th><th>Qué significa</th></tr></thead>
+  <tbody>
+    <tr><td>Servicios del backend</td><td>14 microservicios</td><td>Pasan a ser un solo desplegable con módulos.</td></tr>
+    <tr><td>Código del backend</td><td>1,39 millones de líneas</td><td>Entre el 24% y el 37% son comentarios obligados por una regla vieja.</td></tr>
+    <tr><td>Tests del backend</td><td>1,95 millones de líneas</td><td>Hay más test que código. Se borran casi todos y quedan pocos y rápidos.</td></tr>
+    <tr><td>Código del front</td><td>857 mil líneas</td><td>Con 99 archivos de más de mil líneas.</td></tr>
+    <tr><td>Una corrida de tests de un solo servicio</td><td>35 minutos</td><td>18.206 tests del servicio de IA. Con ese tiempo nadie corre la suite.</td></tr>
+    <tr><td>Imports cruzados entre partes del front</td><td>888</td><td>Una parte usa el interior de otra. No hay frontera.</td></tr>
+    <tr><td>Archivos de modelos escritos a mano en el front</td><td>262</td><td>Pasan a salir de un cliente generado.</td></tr>
+    <tr><td>Código que solo conecta servicios entre sí</td><td>unas 120 mil líneas</td><td>Desaparece al unir todo en un backend.</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="chico">Todos los valores salen del plan del remaster. No los volví a medir.</p>
+
+<h3>Decisiones ya tomadas en el plan</h3>
+<ul>
+  <li>El tiempo de los tests es lo que más importa. La cobertura no es un gate.</li>
+  <li>No hay CI en la nube: todo corre en la máquina o en un servidor propio.</li>
+  <li>El código nuevo vive en <code>backend/</code>, en la rama <code>remaster</code>. El código viejo queda como referencia.</li>
+  <li>Revisa un agente distinto del que escribió. No se hace commit ni push sin que lo pidas.</li>
+</ul>
+
+<div class="junto salto">
+<h2>3. La arquitectura nueva</h2>
+<p>Un solo backend con Spring Boot y Java 21, y una sola base PostgreSQL. Cada módulo es una carpeta. Es el principio "una funcionalidad, una carpeta" de la guía 1.</p>
+
+<figure>
+  <div class="modulos">
+    <div class="caja azul"><b>identity</b>usuarios y permisos</div>
+    <div class="caja azul"><b>administration</b>gestión</div>
+    <div class="caja azul"><b>reporting</b>reportes</div>
+    <div class="caja azul"><b>courses</b>cursos</div>
+    <div class="caja azul"><b>challenges</b>desafíos, intentos, notas</div>
+    <div class="caja azul"><b>theoretical</b>desafíos teóricos</div>
+    <div class="caja azul"><b>practical</b>desafíos prácticos</div>
+    <div class="caja azul"><b>grading</b>coordinador de corrección</div>
+    <div class="caja azul"><b>economy</b>monedas y cuentas</div>
+    <div class="caja azul"><b>market</b>tienda</div>
+    <div class="caja azul"><b>roadmap</b>ruta de aprendizaje</div>
+    <div class="caja azul"><b>community</b>comunidad</div>
+    <div class="caja azul"><b>notifications</b>avisos</div>
+    <div class="caja azul"><b>chat</b>mensajes</div>
+    <div class="caja azul"><b>ai</b>servicio de IA</div>
+  </div>
+  <div class="flecha"><span>↓</span>todos pueden usar</div>
+  <div class="caja oscura centro"><b>platform</b>Lo que antes cada servicio reescribía: seguridad, errores, auditoría, archivos y paginación. No depende de ningún otro módulo.</div>
+  <figcaption>Figura 2. Los 16 módulos. Son 15 de negocio y <code>platform</code> como base común.</figcaption>
+</figure>
+</div>
+
+<h3>Dentro de cada módulo</h3>
+<figure>
+  <div class="paquetes">
+    <div class="caja dura"><b>spi</b>La única puerta para otros módulos: interfaces, datos y eventos. Nunca muestra las tablas.</div>
+    <div class="caja"><b>api</b>Controladores y datos de entrada y salida.</div>
+    <div class="caja"><b>application</b>Reglas de negocio. No conoce HTTP.</div>
+    <div class="caja"><b>domain</b>El modelo y las tablas.</div>
+    <div class="caja"><b>infrastructure</b>Base de datos, configuración y adaptadores.</div>
+  </div>
+  <figcaption>Figura 3. Los cinco paquetes de cada módulo. Otro módulo solo puede entrar por <code>spi</code>; el resto queda escondido.</figcaption>
+</figure>
+
+<h3>El front</h3>
+<table>
+  <thead><tr><th style="width:22%">Carpeta</th><th>Qué guarda</th><th style="width:36%">Regla</th></tr></thead>
+  <tbody>
+    <tr><td><code>core/</code></td><td>Sesión, llamadas al backend, permisos e idioma.</td><td>No importa de ninguna feature.</td></tr>
+    <tr><td><code>shell/</code></td><td>El marco de la app y la navegación.</td><td>Es el único que junta features.</td></tr>
+    <tr><td><code>shared/</code></td><td>Componentes y utilidades sin reglas de negocio.</td><td>No conoce el dominio.</td></tr>
+    <tr><td><code>features/</code></td><td>Una carpeta por dominio, alineada con los módulos del backend.</td><td>Una feature no importa de otra.</td></tr>
+    <tr><td><code>api/generated/</code></td><td>El cliente generado desde el contrato del backend.</td><td>No se edita a mano.</td></tr>
+  </tbody>
+</table>
+
+<div class="junto">
+<h2>4. Las barreras</h2>
+<p>Cada regla, con la herramienta que la hace cumplir y su estado. Todas son de la capa 2: una máquina las comprueba.</p>
+<table>
+  <thead><tr><th>Regla</th><th style="width:21%">Herramienta</th><th style="width:15%">Estado</th></tr></thead>
+  <tbody>
+    <tr><td colspan="3" style="background:#f4f6f8"><strong>Backend</strong></td></tr>
+    <tr><td>Un módulo solo alcanza a otro por su <code>spi</code>.</td><td>ArchUnit</td><td><span class="estado listo">Ya está</span></td></tr>
+    <tr><td>No hay ciclos entre módulos.</td><td>ArchUnit</td><td><span class="estado listo">Ya está</span></td></tr>
+    <tr><td><code>platform</code> no depende de ningún módulo.</td><td>ArchUnit</td><td><span class="estado listo">Ya está</span></td></tr>
+    <tr><td>Las capas respetan su dirección. Las reglas de negocio y el modelo no conocen HTTP.</td><td>ArchUnit</td><td><span class="estado listo">Ya está</span></td></tr>
+    <tr><td>Cada clase en su paquete: controladores, tablas, repositorios, servicios y configuración.</td><td>ArchUnit</td><td><span class="estado listo">Ya está</span></td></tr>
+    <tr><td>Las tablas no salen del módulo.</td><td>ArchUnit</td><td><span class="estado listo">Ya está</span></td></tr>
+    <tr><td>Hay un solo manejador de errores y nadie más arma respuestas de error.</td><td>ArchUnit</td><td><span class="estado listo">Ya está</span></td></tr>
+    <tr><td>No se inyectan dependencias por campo.</td><td>ArchUnit</td><td><span class="estado listo">Ya está</span></td></tr>
+    <tr><td>Los módulos son los del plan, cada uno con sus cinco paquetes, y cada migración está en la carpeta de su módulo.</td><td>Test de estructura</td><td><span class="estado listo">Ya está</span></td></tr>
+    <tr><td>Las configuraciones de Spring para tests no crecen y nadie reinicia el contexto.</td><td>Test de presupuesto</td><td><span class="estado listo">Ya está</span></td></tr>
+    <tr><td>Se compila con Java 21 y Maven 3.9 o más.</td><td>Maven Enforcer</td><td><span class="estado listo">Ya está</span></td></tr>
+    <tr><td colspan="3" style="background:#f4f6f8"><strong>Front</strong></td></tr>
+    <tr><td>Una feature no importa de otra, y <code>core</code> no importa features.</td><td>ESLint</td><td><span class="estado despues">Etapa 6</span></td></tr>
+    <tr><td>Los modelos salen solo del cliente generado, y el cliente generado no se edita.</td><td>ESLint y gate</td><td><span class="estado despues">Etapa 6</span></td></tr>
+    <tr><td colspan="3" style="background:#f4f6f8"><strong>Generales</strong></td></tr>
+    <tr><td>No hay claves ni contraseñas en el código.</td><td>gitleaks</td><td><span class="estado falta">Falta</span></td></tr>
+    <tr><td>No sale ningún dato real sin anonimizar. El repo es público.</td><td>Control propio</td><td><span class="estado falta">Falta</span></td></tr>
+    <tr><td>El gate no tarda más que su límite.</td><td>Gate del kit</td><td><span class="estado falta">Falta</span></td></tr>
+    <tr><td>No sale un push con el gate en rojo.</td><td>Hook de pre-push</td><td><span class="estado falta">Falta</span></td></tr>
+  </tbody>
+</table>
+</div>
+<div class="nota"><strong>Riesgo abierto:</strong> hay archivos restaurados desde los repos oficiales que no están anonimizados, y están sin commitear. Antes de subir algo hay que pasarles la limpieza. Por eso el control de anonimización va en el gate.</div>
+
+<div class="junto">
+<h2>5. El gate de AulaQuest</h2>
+<p>El plan ya define tres comandos. El gate envuelve el del medio, que es el que corresponde antes de un push.</p>
+<table>
+  <thead><tr><th style="width:15%">Nivel</th><th>Comando</th><th style="width:24%">Cuándo</th><th style="width:17%">Tiempo medido</th></tr></thead>
+  <tbody>
+    <tr><td>Rápido</td><td><code>./mvnw test -Drapido=&lt;módulo&gt;</code></td><td>Mientras se trabaja</td><td>7 a 9 s</td></tr>
+    <tr><td>Módulo</td><td><code>./mvnw verify -Dmodulo=&lt;módulo&gt;</code></td><td>Antes de cada push</td><td>21 a 26 s</td></tr>
+    <tr><td>Completo</td><td><code>./mvnw verify</code></td><td>Antes de un deploy o al cerrar una etapa</td><td>22 a 26 s</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="chico">Los tiempos son del plan, con el esqueleto vacío. Van a subir cuando los módulos tengan código. Los objetivos del plan son: módulo en menos de 2 minutos y completo en menos de 15.</p>
+
+<h3>Pasos propuestos</h3>
+<figure>
+  <div class="fila">
+    <div class="caja dura"><b>1. Secretos</b>gitleaks revisa que no haya claves.<br><span class="chico">Segundos.</span></div>
+    <div class="flecha-lado">→</div>
+    <div class="caja dura"><b>2. Anonimización</b>Un control propio busca nombres e IP reales.<br><span class="chico">Segundos.</span></div>
+    <div class="flecha-lado">→</div>
+    <div class="caja dura"><b>3. Módulo</b>Arquitectura, tests unitarios y de integración del módulo tocado.<br><span class="chico">Necesita Docker.</span></div>
+    <div class="flecha-lado">→</div>
+    <div class="caja"><b>Límite</b>120 segundos en total. Si se pasa, el gate queda rojo.</div>
+  </div>
+  <figcaption>Figura 4. El gate propuesto para AulaQuest, del control más rápido al más lento.</figcaption>
+</figure>
+<div class="nota"><strong>Es una propuesta, falta confirmarla.</strong> También falta definir cómo sabe el gate qué módulo se tocó. El front se suma al gate en la etapa 6.</div>
+
+<div class="junto">
+<h2>6. El mapa de funcionalidades</h2>
+<p>Todavía no existe para AulaQuest. Se arma módulo por módulo, a medida que se migra. Cada funcionalidad tiene un archivo como este.</p>
+<pre># Iniciar sesión
+
+Le permite a un usuario entrar a la plataforma con su cuenta.
+
+## Partes
+- Entrar con usuario y clave.
+- Recuperar la clave.
+
+## Cómo se llega
+Cualquier persona, desde la pantalla de inicio.
+
+## Cómo se prueba
+Entrar con el usuario de prueba de cada rol.
+
+## Qué prueba que funciona
+Se ve la pantalla de inicio del rol y queda una sesión abierta.
+
+## Cuidados
+- El usuario de prueba tiene que existir en la base antes de empezar.</pre>
+</div>
+<p class="chico">Es un ejemplo para mostrar la forma. El contenido real se escribe en el piloto, mirando el código.</p>
+
+<div class="junto">
+<h2>7. El piloto</h2>
+<p>El piloto es el primer trabajo real con el método. Es la etapa 2 del plan: migrar el módulo <code>identity</code> completo, con sus tests nuevos.</p>
+
+<table>
+  <tbody>
+    <tr><td style="width:24%"><strong>Qué absorbe</strong></td><td>El servicio de usuarios, la librería de permisos y la parte de seguridad de la puerta de entrada.</td></tr>
+    <tr><td><strong>Qué se sabe del código viejo</strong></td><td>Una clase de errores con 126 formas de crearse, ciclos entre sus partes y 166 migraciones sobre MySQL.</td></tr>
+    <tr><td><strong>Quién trabaja</strong></td><td>Un agente migra (Sonnet, esfuerzo medio) y otro distinto revisa (el más capaz, esfuerzo alto). Sin paralelismo, así que no hace falta gestor; Orca entra en las etapas con varios agentes. Es el punto de partida de la guía 1, sin medir.</td></tr>
+    <tr><td><strong>Cuándo se cierra</strong></td><td>Compila, pasa ArchUnit y su suite cumple el tiempo.</td></tr>
+    <tr><td><strong>Por qué va solo</strong></td><td>El plan pide medir antes de paralelizar. Recién después arrancan las etapas con varios agentes.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>Cómo se hace, con el flujo de la guía 1</h3>
+<figure>
+  <div class="pasos">
+    <div class="caja gris"><b><span class="n">1</span>Spec</b>Qué tiene que hacer <code>identity</code> y cómo se comprueba.</div>
+    <div class="caja azul"><b><span class="n">2</span>Plan</b>Qué expone por <code>spi</code> y qué tablas son suyas.</div>
+    <div class="caja azul"><b><span class="n">3</span>Tareas</b>Cada una dice qué carpetas puede tocar y su evidencia.</div>
+    <div class="caja azul"><b><span class="n">4</span>Migración</b>El agente escribe, corre el gate y entrega evidencia.</div>
+    <div class="caja blanda"><b><span class="n">5</span>Revisión</b>Otro agente corre el cambio y demuestra lo que encuentra.</div>
+  </div>
+  <figcaption>Figura 5. El piloto sigue el flujo completo. El gate bloquea en cada push.</figcaption>
+</figure>
+
+<h3>Qué se mide en el piloto</h3>
+<table>
+  <thead><tr><th style="width:42%">Medida</th><th>Para qué sirve</th></tr></thead>
+  <tbody>
+    <tr><td>Corridas del gate, cuántas en rojo y qué paso falla</td><td>Ver dónde tropiezan los agentes.</td></tr>
+    <tr><td>Tiempo del gate con un módulo real</td><td>Confirmar o corregir el límite de 120 segundos.</td></tr>
+    <tr><td>Intervenciones humanas en cada tarea</td><td>Es la medida central de confianza. Se anota en <code>docs/fallos.md</code>, una fila por corrección.</td></tr>
+    <tr><td>Fallos que se repiten</td><td>Cada uno se convierte en regla y vuelve al kit.</td></tr>
+    <tr><td>Hallazgos de la revisión que se demuestran</td><td>Saber cuánto aporta la revisión por otro agente.</td></tr>
+  </tbody>
+</table>
+
+<div class="junto">
+<h2>8. Las etapas</h2>
+<table>
+  <thead><tr><th style="width:17%">Etapa</th><th>Qué se hace</th><th style="width:22%">Agentes</th><th style="width:13%">Estado</th></tr></thead>
+  <tbody>
+    <tr><td>0. Preparación</td><td>Entorno, repo, decisiones y plan.</td><td>Ninguno</td><td><span class="estado listo">Hecha</span></td></tr>
+    <tr><td>1. Cimientos</td><td>Esqueleto del backend, ArchUnit, <code>platform</code> y los tres comandos.</td><td>1</td><td><span class="estado listo">Hecha</span></td></tr>
+    <tr><td colspan="4" style="background:#fdf6e7"><strong>Acá entra el kit:</strong> se instala antes del piloto.</td></tr>
+    <tr><td>2. Piloto</td><td><code>identity</code> completo. Se miden los tiempos.</td><td>1 migra y 1 revisa</td><td><span class="estado falta">Sigue</span></td></tr>
+    <tr><td>3. Ola A</td><td><code>administration</code>, <code>reporting</code> y <code>courses</code>.</td><td>2 en paralelo y revisor</td><td><span class="estado despues">Después</span></td></tr>
+    <tr><td>4. Ola B</td><td><code>economy</code>, <code>market</code>, <code>challenges</code>, <code>theoretical</code>, <code>community</code>, <code>notifications</code> y <code>chat</code>.</td><td>4 en paralelo y revisor</td><td><span class="estado despues">Después</span></td></tr>
+    <tr><td>5. Ola C</td><td><code>roadmap</code>, <code>practical</code>, <code>grading</code> y <code>ai</code>.</td><td>4 a 6 en paralelo</td><td><span class="estado despues">Después</span></td></tr>
+    <tr><td>6. Front</td><td>Cliente generado, fronteras por lint y limpieza de archivos.</td><td>4 en paralelo</td><td><span class="estado despues">Después</span></td></tr>
+    <tr><td>7. Interfaz</td><td>Rediseño visual y de la experiencia.</td><td>1 diseña y 1 verifica</td><td><span class="estado despues">Después</span></td></tr>
+  </tbody>
+</table>
+</div>
+<p>El número de agentes sube de a poco, igual que la curva de confianza de la guía 1: primero uno, y más solo cuando el arnés demostró que funciona.</p>
+
+<div class="junto">
+<h2>9. Pasos para empezar</h2>
+<table>
+  <thead><tr><th style="width:7%">N.º</th><th>Paso</th><th style="width:27%">Depende de</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Confirmar que se trabaja en la copia de <code>D:\AulaQuest-Remaster</code>. Es la más nueva.</td><td>Facundo</td></tr>
+    <tr><td>2</td><td>Commitear el <code>backend/</code>, que hoy no está guardado en git.</td><td>Que Facundo lo pida</td></tr>
+    <tr><td>3</td><td>Instalar el kit: <code>sh D:/agent-kit/install.sh D:/AulaQuest-Remaster</code>.</td><td>Paso 1</td></tr>
+    <tr><td>4</td><td>Escribir el <code>AGENTS.md</code> con las reglas del plan y su tabla "regla → qué la hace cumplir".</td><td>Paso 3</td></tr>
+    <tr><td>5</td><td>Configurar el gate con los pasos de la sección 5 y escribir el control de anonimización.</td><td>Paso 3</td></tr>
+    <tr><td>6</td><td>Hacer el piloto con <code>identity</code> y medir.</td><td>Pasos 4 y 5</td></tr>
+    <tr><td>7</td><td>Llevar al kit lo que se repita: reglas, skills y evals.</td><td>Paso 6</td></tr>
+  </tbody>
+</table>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,95 @@
+#!/bin/sh
+# Gate del proyecto: el único comando que dice si un cambio está bien.
+# Lo corren los agentes antes de decir "listo" y el hook pre-push antes de cada push.
+# Uso: sh scripts/gate
+#
+# Muestra una línea por paso y, si un paso falla, solo la salida de ese paso.
+# Cada corrida queda anotada en un registro (una línea por corrida), compartido entre worktrees.
+# Opcional: GATE_AGENTE (quién lo corre) y GATE_TAREA (para qué tarea) quedan en el registro.
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+
+# Límite de tiempo del gate entero, en segundos. Si se pasa, el gate queda rojo. 0 = sin límite.
+LIMITE_S=0
+# Cuántas líneas de la salida de un paso fallido se muestran (la salida completa queda guardada).
+LINEAS=${GATE_LINEAS:-150}
+
+DIR_REGISTRO=${GATE_DIR_REGISTRO:-$(git rev-parse --git-common-dir)/agent-kit}
+REGISTRO=$DIR_REGISTRO/gate-corridas.tsv
+ULTIMA_FALLA=$DIR_REGISTRO/gate-ultima-falla.log
+mkdir -p "$DIR_REGISTRO"
+if [ ! -f "$REGISTRO" ]; then
+  printf 'fecha\torigen\trama\tcommit\tresultado\tduracion_s\tpaso_fallido\tpasos\tagente\ttarea\n' > "$REGISTRO"
+fi
+
+inicio=$(date +%s)
+pasos=""
+salida=$(mktemp)
+trap 'rm -f "$salida"' EXIT
+
+# Un valor que viene de afuera no puede romper las columnas del registro.
+limpio() { printf '%s' "$1" | tr '\t\n\r' '   '; }
+
+# registrar <resultado> [paso que falló]
+registrar() {
+  rama=$(git symbolic-ref --short -q HEAD || echo -)
+  commit=$(git rev-parse --short -q --verify HEAD 2>/dev/null || echo -)
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+    "$(date +%Y-%m-%dT%H:%M:%S%z)" "${GATE_ORIGEN:-manual}" "$rama" "$commit" \
+    "$1" "$(($(date +%s) - inicio))" "${2:--}" "${pasos:--}" \
+    "$(limpio "${GATE_AGENTE:--}")" "$(limpio "${GATE_TAREA:--}")" >> "$REGISTRO"
+}
+
+# paso <nombre> <comando...>
+paso() {
+  nombre=$1
+  shift
+  t0=$(date +%s)
+  if "$@" > "$salida" 2>&1; then estado=ok; else estado=fallo; fi
+  dur=$(($(date +%s) - t0))
+  pasos="${pasos:+$pasos;}$nombre=${dur}s"
+  if [ "$estado" = ok ]; then
+    printf 'ok     %-22s %ss\n' "$nombre" "$dur"
+    return 0
+  fi
+  printf 'FALLO  %-22s %ss\n\n' "$nombre" "$dur"
+  cp "$salida" "$ULTIMA_FALLA"
+  total=$(wc -l < "$salida")
+  if [ "$total" -gt "$LINEAS" ]; then
+    printf '(últimas %s de %s líneas; completa en %s)\n\n' "$LINEAS" "$total" "$ULTIMA_FALLA"
+  fi
+  tail -n "$LINEAS" "$salida"
+  registrar rojo "$nombre"
+  printf '\nGATE ROJO: falló "%s"\n' "$nombre"
+  exit 1
+}
+
+sin_configurar() {
+  registrar sin-configurar
+  echo "GATE SIN CONFIGURAR: definí al menos un paso en scripts/gate y borrá la línea 'sin_configurar'."
+  exit 1
+}
+
+# --- Configurar: un `paso` por verificación, del más rápido al más lento. ---
+# El gate entero tiene que ser rápido; si tarda, nadie lo corre.
+#
+# paso "compilar"      ./mvnw -q -DskipTests compile
+# paso "arquitectura"  ./mvnw -q test -Dtest='*ArchTest'
+# paso "tests"         ./mvnw -q test
+# paso "lint front"    npm --prefix frontend run lint
+
+sin_configurar
+
+# --- Fin de la configuración. ---
+
+# Un gate que pasa sin verificar nada es peor que no tenerlo.
+[ -n "$pasos" ] || sin_configurar
+
+total=$(($(date +%s) - inicio))
+if [ "$LIMITE_S" -gt 0 ] && [ "$total" -gt "$LIMITE_S" ]; then
+  registrar rojo "limite de tiempo"
+  printf '\nGATE ROJO: tardó %ss y el límite es %ss\n' "$total" "$LIMITE_S"
+  exit 1
+fi
+registrar verde
+printf '\nGATE VERDE (%ss)\n' "$total"

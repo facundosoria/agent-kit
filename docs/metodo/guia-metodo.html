@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Guía del método agent-kit</title>
+<link rel="stylesheet" href="../guia.css">
+</head>
+<body>
+
+<section class="portada">
+  <div class="sobre">agent-kit · guía 1 de 2</div>
+  <h1>Cómo trabajar con agentes de IA sin revisar cada paso</h1>
+  <p class="bajada">El método, explicado paso a paso: qué problema resuelve, qué técnicas usa y cómo se trabaja con él todos los días.</p>
+  <dl>
+    <dt>Para quién</dt><dd>Guía propia, para leer y entender el método completo.</dd>
+    <dt>Fecha</dt><dd>19 de diciembre de 2026</dd>
+    <dt>Estado</dt><dd>El kit está armado y probado en un repo de prueba. Todavía no se usó en un proyecto real.</dd>
+    <dt>Referencia corta</dt><dd><code>docs/metodo/metodo.md</code></dd>
+  </dl>
+  <ol class="indice">
+    <li>Todo en una página</li>
+    <li>El problema</li>
+    <li>Las capas de control</li>
+    <li>Arquitectura pensada para agentes</li>
+    <li>Los tres mecanismos</li>
+    <li>El flujo, paso a paso</li>
+    <li>Técnicas y métodos</li>
+    <li>Herramientas, roles y modelos</li>
+    <li>Qué va en cada lugar</li>
+    <li>Cómo crece</li>
+    <li>Qué se mide</li>
+    <li>Qué falta</li>
+    <li>Glosario</li>
+    <li>Fuentes</li>
+  </ol>
+</section>
+
+<div class="junto">
+<h2 style="margin-top:0">1. Todo en una página</h2>
+<p>La idea central: <strong>no se le pide al agente que se porte bien; se arma alrededor un arnés que no lo deja equivocarse en lo que importa.</strong> Con ese arnés se puede confiar en el trabajo sin mirar cada paso, y recién entonces tiene sentido usar varios agentes a la vez.</p>
+
+<figure>
+  <div class="caja roja centro"><b>El problema</b>Un agente a veces adivina, toma atajos o dice "listo" sin probar. Si no confío en uno, no puedo usar varios.</div>
+  <div class="flecha"><span>↓</span>se resuelve con</div>
+  <div class="caja oscura centro"><b>Un arnés alrededor de los agentes (agent-kit)</b>El método es uno solo. Los hechos de cada proyecto viven en su repo.</div>
+  <div class="flecha"><span>↓</span>que tiene tres partes</div>
+  <div class="fila">
+    <div class="caja dura"><b>Capas de control</b>Dónde se pone cada regla, de la más fuerte a la más débil:<br>1. Arquitectura<br>2. Análisis estático y gate<br>3. Instrucciones</div>
+    <div class="caja azul"><b>Tres mecanismos</b>Cómo se usa cada día:<br>· Feedback loop: el agente se comprueba solo<br>· Guardrails: reglas que no se saltan<br>· Evals: se prueban las instrucciones</div>
+    <div class="caja gris"><b>Flujo de trabajo</b>El orden de los pasos:<br>pedido → spec → plan → tareas → código → evidencia → revisión → push</div>
+  </div>
+  <div class="flecha"><span>↓</span>todo eso deja datos y fallos</div>
+  <div class="fila">
+    <div class="caja"><b>Medición</b>El gate anota cada corrida: resultado, duración y qué paso falló.</div>
+    <div class="caja blanda"><b>Crecimiento</b>Un fallo que se repite se convierte en regla, en la capa más alta posible. Así el arnés mejora con el uso.</div>
+  </div>
+  <div class="flecha"><span>↓</span>el resultado</div>
+  <div class="caja dura centro"><b>Confianza</b>Se revisa por muestreo y se pueden sumar agentes en paralelo.</div>
+  <figcaption>Figura 1. Mapa conceptual del método.</figcaption>
+</figure>
+</div>
+
+<div class="junto">
+<h2>2. El problema</h2>
+<p>Un agente de IA escribe código muy rápido. El problema no es la velocidad, es la confianza. Estos son los fallos típicos:</p>
+<ul>
+  <li><strong>Adivina.</strong> Dice con seguridad cuál es la causa de un error sin haber leído el código que corresponde.</li>
+  <li><strong>Toma atajos.</strong> Resuelve la tarea de la forma más corta, aunque rompa la estructura del proyecto.</li>
+  <li><strong>Dice "listo" sin probar.</strong> El código compila, pero nadie lo corrió.</li>
+  <li><strong>Duplica.</strong> Crea algo que ya existía porque no lo encontró.</li>
+</ul>
+<p>Si no se puede confiar, la persona revisa cada paso. Eso es micro-gestión: la persona pasa a ser el cuello de botella y no se puede trabajar con más de uno o dos agentes.</p>
+
+<figure>
+  <svg viewBox="0 0 700 232" role="img" aria-label="Curva de confianza">
+    <line x1="60" y1="190" x2="662" y2="190" stroke="#52606d" stroke-width="1"/>
+    <line x1="60" y1="190" x2="60" y2="18" stroke="#52606d" stroke-width="1"/>
+    <path d="M60,45 C250,50 350,160 660,170" fill="none" stroke="#c53030" stroke-width="2.5"/>
+    <path d="M60,176 C300,173 420,60 660,40" fill="none" stroke="#2f855a" stroke-width="2.5"/>
+    <text x="70" y="34" font-size="12" font-weight="600" fill="#c53030">Revisión humana por tarea</text>
+    <text x="656" y="28" font-size="12" font-weight="600" fill="#2f855a" text-anchor="end">Agentes en paralelo</text>
+    <g font-size="10.5" fill="#3e4c59">
+      <text x="62" y="205">uno o dos agentes,</text><text x="62" y="217">se mira todo</text>
+      <text x="360" y="205" text-anchor="middle">varios agentes</text><text x="360" y="217" text-anchor="middle">en la máquina</text>
+      <text x="660" y="205" text-anchor="end">muchos agentes,</text><text x="660" y="217" text-anchor="end">se revisa por muestreo</text>
+    </g>
+    <text x="360" y="231" font-size="10.5" fill="#52606d" text-anchor="middle" font-style="italic">más inversión en el arnés →</text>
+  </svg>
+  <figcaption>Figura 2. La curva de confianza. Es una ilustración de la idea de Lauren Tan, no son datos medidos.</figcaption>
+</figure>
+</div>
+
+<p>Según la entrevista, no hay atajo para subir esa curva. El orden que ella recomienda es: primero que el agente pueda verificar su trabajo, después ganar confianza en la propia máquina, después sumar agentes, y recién al final dejar que integren solos.</p>
+
+<div class="junto">
+<h2>3. Las capas de control</h2>
+<p>Cada regla del proyecto se pone en una de tres capas. La diferencia entre ellas es qué pasa cuando la regla se rompe.</p>
+
+<figure>
+  <div class="caja dura"><b>Capa 1 · Arquitectura (la más fuerte)</b>La estructura del código hace que la forma correcta sea la más fácil. Si se rompe, no se puede escribir o no compila.<br><span class="chico">Ejemplo: un módulo tiene una sola puerta de entrada y lo demás queda escondido.</span></div>
+  <div class="flecha"><span>↓</span>lo que la estructura no puede impedir</div>
+  <div class="caja dura"><b>Capa 2 · Análisis estático y gate</b>Reglas que corre una máquina. Si se rompe, el gate queda rojo y el push no sale.<br><span class="chico">Ejemplo: un test de arquitectura que falla si un módulo importa lo que no debe.</span></div>
+  <div class="flecha"><span>↓</span>lo que una máquina no puede comprobar</div>
+  <div class="caja blanda"><b>Capa 3 · Instrucciones (la más débil)</b>Texto que el agente lee: <code>AGENTS.md</code>, specs, skills y la revisión por otro agente. Si se rompe, no pasa nada: el agente se la puede olvidar.<br><span class="chico">Ejemplo: "si agregás una funcionalidad, actualizá el mapa".</span></div>
+  <figcaption>Figura 3. Las tres capas. Verde es dura (bloquea). Amarillo es blanda (solo avisa).</figcaption>
+</figure>
+</div>
+
+<div class="nota"><strong>La regla para decidir:</strong> una regla va siempre en la capa más alta que se pueda. Si se puede comprobar con código, va al gate y no al <code>AGENTS.md</code>. Un proyecto que solo tiene instrucciones escritas termina desordenado, tarde o temprano.</div>
+
+<div class="junto">
+<h2>4. Arquitectura pensada para agentes</h2>
+<p>Un agente trabaja con memoria limitada, no recuerda la sesión anterior y copia el ejemplo que tiene más cerca. La arquitectura se arma teniendo eso en cuenta. Estos principios vienen de la arquitectura "Dune" que describe Lauren Tan, adaptados para cualquier stack.</p>
+
+<figure>
+  <svg viewBox="0 0 700 186" role="img" aria-label="El camino más corto es el correcto">
+    <defs>
+      <marker id="p" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#52606d"/></marker>
+      <marker id="r" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#c53030"/></marker>
+    </defs>
+    <text x="330" y="22" font-size="11" fill="#52606d" text-anchor="middle" font-style="italic">el camino más corto</text>
+    <line x1="84" y1="60" x2="574" y2="60" stroke="#52606d" stroke-width="2" marker-end="url(#p)"/>
+    <rect x="8" y="42" width="76" height="36" rx="5" fill="#fff" stroke="#1f2933" stroke-width="1.5"/>
+    <text x="46" y="65" font-size="12.5" font-weight="600" text-anchor="middle" fill="#1f2933">Tarea</text>
+    <rect x="118" y="44" width="122" height="32" rx="16" fill="#edf7f1" stroke="#2f855a" stroke-width="1.5"/>
+    <text x="179" y="64.5" font-size="12" font-weight="600" text-anchor="middle" fill="#22693f">Arquitectura</text>
+    <rect x="278" y="44" width="92" height="32" rx="16" fill="#edf7f1" stroke="#2f855a" stroke-width="1.5"/>
+    <text x="324" y="64.5" font-size="12" font-weight="600" text-anchor="middle" fill="#22693f">Gate</text>
+    <rect x="408" y="44" width="128" height="32" rx="16" fill="#fdf6e7" stroke="#b7791f" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <text x="472" y="64.5" font-size="12" font-weight="600" text-anchor="middle" fill="#8a5a12">Instrucciones</text>
+    <rect x="580" y="42" width="112" height="36" rx="5" fill="#2f855a"/>
+    <text x="636" y="65" font-size="12.5" font-weight="600" text-anchor="middle" fill="#fff">Aceptado</text>
+    <text x="179" y="94" font-size="10" text-anchor="middle" fill="#22693f">bloquea</text>
+    <text x="324" y="94" font-size="10" text-anchor="middle" fill="#22693f">bloquea</text>
+    <text x="472" y="94" font-size="10" text-anchor="middle" fill="#8a5a12">solo avisa</text>
+    <path d="M46,80 C46,150 180,158 318,152" fill="none" stroke="#c53030" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#r)"/>
+    <text x="112" y="172" font-size="10.5" fill="#c53030" font-style="italic">un atajo por fuera de las reglas</text>
+    <rect x="324" y="136" width="250" height="32" rx="5" fill="#fdeeee" stroke="#c53030" stroke-width="1.5"/>
+    <text x="449" y="156.5" font-size="12" font-weight="600" text-anchor="middle" fill="#c53030">Bloqueado: no compila o gate rojo</text>
+  </svg>
+  <figcaption>Figura 4. El agente busca el camino más corto, así que se hace que ese camino sea el correcto. El atajo se bloquea solo en las capas duras; una instrucción escrita no bloquea nada.</figcaption>
+</figure>
+</div>
+
+<table class="junto">
+  <thead><tr><th style="width:36%">Principio</th><th>Qué significa en la práctica</th></tr></thead>
+  <tbody>
+    <tr><td><strong>El camino más corto es el correcto</strong></td><td>La estructura hace que el atajo sea la forma buena de resolverlo.</td></tr>
+    <tr><td><strong>Una funcionalidad, una carpeta</strong></td><td>Todo su código vive junto. El agente trabaja ahí y no busca por el resto del repo.</td></tr>
+    <tr><td><strong>Una sola entrada por parte</strong></td><td>Cada módulo tiene una única puerta para que otro lo use.</td></tr>
+    <tr><td><strong>Una sola forma de hacer cada cosa</strong></td><td>Los agentes copian lo que ven. Si hay dos formas, se copia también la mala. Lo viejo se borra.</td></tr>
+    <tr><td><strong>Los límites los comprueba una máquina</strong></td><td>Qué puede importar qué se verifica con código, no en una revisión.</td></tr>
+    <tr><td><strong>El stack también es una barrera</strong></td><td>Un compilador y tipos estrictos frenan errores sin costo extra.</td></tr>
+  </tbody>
+</table>
+<p class="chico">Aclaración: en la entrevista es una carpeta por funcionalidad. El video resumen dice "un repositorio por funcionalidad" y es un error.</p>
+
+<div class="junto">
+<h2>5. Los tres mecanismos</h2>
+<figure>
+  <div class="fila">
+    <div class="caja azul"><b>1. Feedback loop</b>El agente comprueba su propio trabajo antes de decir "listo".<br><br><strong>Cómo:</strong> corre el gate, prueba el cambio en la app y entrega la evidencia. Para llegar a cada pantalla usa el mapa de funcionalidades.<br><br><strong>Para qué:</strong> que el código sea correcto sin que una persona lo pruebe a mano.</div>
+    <div class="caja dura"><b>2. Guardrails</b>Reglas que no se pueden saltar.<br><br><strong>Cómo:</strong> el gate reúne todos los controles en un comando. Un hook lo corre antes de cada push; con gate rojo, el push no sale.<br><br><strong>Para qué:</strong> que el código sea bueno, no solo correcto.</div>
+    <div class="caja blanda"><b>3. Evals</b>Pruebas para las instrucciones.<br><br><strong>Cómo:</strong> se le da la misma tarea a agentes con y sin una instrucción, sin que sepan que es una prueba, y se compara el resultado.<br><br><strong>Para qué:</strong> saber si una skill o una regla escrita sirve. Si no mejora nada, se borra.</div>
+  </div>
+  <figcaption>Figura 5. Los tres mecanismos. Los dos primeros ya están en el kit. Los evals llegan después del primer proyecto real.</figcaption>
+</figure>
+</div>
+
+<h3>Cómo se ve el gate</h3>
+<p>El gate muestra una línea por control y, si algo falla, solo la salida de ese control. Además anota cada corrida en un registro.</p>
+<pre>ok     compilar               4s
+ok     arquitectura           6s
+FALLO  tests                  9s
+
+(la salida del paso que falló)
+
+GATE ROJO: falló "tests"</pre>
+
+<div class="junto">
+<h2>6. El flujo, paso a paso</h2>
+<p>Así se hace un trabajo, desde que se pide hasta que queda integrado. Se usa SDD liviano: spec, plan y tareas, solo para trabajo que no sea trivial.</p>
+
+<figure>
+  <div class="pasos">
+    <div class="caja gris"><b><span class="n">1</span>Pedido</b>Objetivo, cuándo está terminado y qué evidencia se quiere ver.</div>
+    <div class="caja gris"><b><span class="n">2</span>Spec</b>El problema y los criterios de aceptación, comprobables.</div>
+    <div class="caja azul"><b><span class="n">3</span>Dudas</b>Se resuelven con un prototipo descartable, no discutiendo.</div>
+    <div class="caja azul"><b><span class="n">4</span>Plan</b>Contratos, qué se toca y cómo se verifica.</div>
+    <div class="caja azul"><b><span class="n">5</span>Tareas</b>Qué puede tocar cada una, cuándo está lista y su evidencia.</div>
+    <div class="caja azul"><b><span class="n">6</span>Código</b>Un agente por tarea, cada uno en su copia de trabajo.</div>
+    <div class="caja azul"><b><span class="n">7</span>Verificación</b>El mismo agente: gate en verde y evidencia.</div>
+    <div class="caja blanda"><b><span class="n">8</span>Revisión</b>Otro agente corre el cambio. Solo cuenta lo que demuestra.</div>
+    <div class="caja gris"><b><span class="n">9</span>Control</b>La persona mira la evidencia y revisa por muestreo.</div>
+    <div class="caja dura"><b><span class="n">10</span>Push y merge</b>El hook corre el gate. Con gate rojo no sale.</div>
+  </div>
+  <div class="leyenda">
+    <span><i style="background:#f4f6f8;border-color:#9aa5b1"></i>Persona</span>
+    <span><i style="background:#ebf3fb;border-color:#2b6cb0"></i>Agente que escribe</span>
+    <span><i style="background:#fdf6e7;border-color:#b7791f"></i>Otro agente</span>
+    <span><i style="background:#edf7f1;border-color:#2f855a"></i>Máquina (gate)</span>
+  </div>
+  <figcaption>Figura 6. El flujo del pedido al merge. Se lee de izquierda a derecha y de arriba hacia abajo.</figcaption>
+</figure>
+</div>
+
+<table>
+  <thead><tr><th style="width:18%">Paso</th><th>Qué hay que saber</th></tr></thead>
+  <tbody>
+    <tr><td>1. Pedido</td><td>Un buen pedido lleva cinco cosas: el objetivo, una condición de terminado que pueda pasar o fallar, la evidencia que se quiere ver, lo que ya se sabe y las restricciones. "Mejoralo" no es una condición de terminado.</td></tr>
+    <tr><td>2. Spec</td><td>Describe el problema y el resultado, sin hablar de la solución. Cada criterio se tiene que poder comprobar con un test o con un paso en la app.</td></tr>
+    <tr><td>3. Dudas</td><td>Si una duda se puede responder corriendo algo, se hace un prototipo que después se tira. Sale más barato que discutir un plan en el aire.</td></tr>
+    <tr><td>4. Plan</td><td>Fija los contratos (endpoints, interfaces, datos) antes del código, para que varias tareas avancen en paralelo sin pisarse.</td></tr>
+    <tr><td>5. Tareas</td><td>Cada tarea se le puede dar a un agente que no sabe nada más. Dice qué puede tocar y qué no. Dos tareas en paralelo no tocan los mismos archivos.</td></tr>
+    <tr><td>6 y 7. Código y verificación</td><td>El agente escribe, corre el gate y prueba el cambio. Entrega evidencia que se pueda mirar: la salida del comando, una captura, el valor guardado. "Funciona" no es evidencia.</td></tr>
+    <tr><td>8. Revisión</td><td>Quien revisa nunca es quien escribió. No alcanza con leer el cambio: hay que correrlo. Un hallazgo cuenta solo si se demuestra.</td></tr>
+    <tr><td>9. Control</td><td>La persona no relee todo. Mira la evidencia y revisa algunos trabajos al azar para detectar desvíos a tiempo.</td></tr>
+    <tr><td>10. Push y merge</td><td>Si el gate está rojo se arregla el código. Nunca se debilita el gate ni se saltea el hook.</td></tr>
+  </tbody>
+</table>
+<p>Un cambio trivial no lleva spec: va directo a los pasos 6, 7 y 10.</p>
+
+<div class="junto salto">
+<h2>7. Técnicas y métodos</h2>
+<p>Todo lo que usa el método, con su origen y su estado. "Lista" quiere decir que la pieza ya está en el kit.</p>
+<table>
+  <thead><tr><th style="width:24%">Técnica</th><th>Qué es</th><th style="width:21%">De dónde viene</th><th style="width:13%">Estado</th></tr></thead>
+  <tbody>
+    <tr><td>SDD liviano</td><td>Escribir spec, plan y tareas antes del código, solo para trabajo no trivial.</td><td>Spec-driven development</td><td><span class="estado listo">Lista</span></td></tr>
+    <tr><td>Gate único con registro</td><td>Un comando que dice si el cambio está bien y anota cada corrida.</td><td>Propio</td><td><span class="estado listo">Lista</span></td></tr>
+    <tr><td>Hook de pre-push</td><td>Corre el gate antes de cada push y lo bloquea si está rojo.</td><td>Git</td><td><span class="estado listo">Lista</span></td></tr>
+    <tr><td>Tests de arquitectura</td><td>Tests que fallan si el código rompe la estructura.</td><td>ArchUnit</td><td><span class="estado falta">Por proyecto</span></td></tr>
+    <tr><td>Lint de fronteras</td><td>Reglas que impiden que una parte del front importe de otra.</td><td>ESLint</td><td><span class="estado falta">Por proyecto</span></td></tr>
+    <tr><td>Mapa de funcionalidades</td><td>Un archivo por funcionalidad: cómo se llega, cómo se prueba y qué prueba que funciona.</td><td>Lauren Tan</td><td><span class="estado listo">Lista</span></td></tr>
+    <tr><td>Evidencia en vez de "listo"</td><td>Cada tarea entrega algo que se puede mirar.</td><td>pstack</td><td><span class="estado listo">Lista</span></td></tr>
+    <tr><td>Tabla "regla → qué la hace cumplir"</td><td>Deja a la vista las reglas que nada hace cumplir.</td><td>pstack</td><td><span class="estado listo">Lista</span></td></tr>
+    <tr><td>Fallo → regla</td><td>Un error que pasa dos veces se convierte en regla.</td><td>Lauren Tan, pstack</td><td><span class="estado listo">Lista</span></td></tr>
+    <tr><td>Prototipo para las dudas</td><td>Responder una duda corriendo algo descartable.</td><td>pstack</td><td><span class="estado listo">En el flujo</span></td></tr>
+    <tr><td>Una copia de trabajo por agente</td><td>Cada agente en su worktree, para que no se pisen.</td><td>Git</td><td><span class="estado listo">En el flujo</span></td></tr>
+    <tr><td>Registro de decisiones</td><td>Cada decisión de diseño, con su motivo y lo que se descartó.</td><td>Propio</td><td><span class="estado listo">En uso</span></td></tr>
+    <tr><td>Revisión por otro agente</td><td>Quien revisa no escribió el código y tiene que correrlo.</td><td>Anthropic, pstack</td><td><span class="estado falta">Falta la skill</span></td></tr>
+    <tr><td>Detección de secretos</td><td>Un control que frena claves y contraseñas en el código.</td><td>gitleaks</td><td><span class="estado falta">Por proyecto</span></td></tr>
+    <tr><td>Evals a ciegas</td><td>Probar si una instrucción mejora el resultado, con grupo de control.</td><td>pstack</td><td><span class="estado despues">Después</span></td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="junto">
+<h2>8. Herramientas, roles y modelos</h2>
+<p>Las capas duras usan solo herramientas gratuitas que corren en la propia máquina. Nada depende de un servicio en la nube.</p>
+<table>
+  <thead><tr><th style="width:30%">Para</th><th>Herramienta</th><th style="width:20%">Costo</th></tr></thead>
+  <tbody>
+    <tr><td>Versionado, hook y gate</td><td>Git y un script de shell</td><td>Gratis</td></tr>
+    <tr><td>Arquitectura del backend</td><td>ArchUnit y Maven Enforcer</td><td>Gratis</td></tr>
+    <tr><td>Fronteras del front</td><td>ESLint con reglas de fronteras</td><td>Gratis</td></tr>
+    <tr><td>Tests</td><td>JUnit, Testcontainers y Playwright</td><td>Gratis</td></tr>
+    <tr><td>Secretos</td><td>gitleaks</td><td>Gratis</td></tr>
+    <tr><td>Código duplicado</td><td>CPD de PMD y jscpd. Se suman solo si aparece el fallo</td><td>Gratis</td></tr>
+    <tr><td>Agente que escribe y revisa</td><td>Claude Code</td><td>Suscripción</td></tr>
+    <tr><td>Segundo agente, para comparar</td><td>Copilot Student. Opcional y sin confirmar si está activo</td><td>Gratis para estudiantes</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="chico">El detalle está en <code>docs/metodo/herramientas.md</code>.</p>
+
+<div class="junto">
+<h3>Quién hace cada cosa</h3>
+<table>
+  <thead><tr><th style="width:17%">Rol</th><th style="width:22%">Quién</th><th>Qué hace</th></tr></thead>
+  <tbody>
+    <tr><td><b>Persona</b></td><td>Vos</td><td>Pide, aprueba la spec, mira la evidencia por muestreo y decide el commit, el push y el merge.</td></tr>
+    <tr><td><b>Planificador</b></td><td>Un agente</td><td>Escribe la spec, el plan y las tareas. No escribe el código.</td></tr>
+    <tr><td><b>Implementador</b></td><td>Un agente por tarea</td><td>Escribe el código en su copia de trabajo, corre el gate y entrega la evidencia.</td></tr>
+    <tr><td><b>Revisor</b></td><td>Otro agente</td><td>Corre el cambio y demuestra cada hallazgo. Nunca es el que escribió.</td></tr>
+    <tr><td><b>Coordinador</b></td><td>Un agente</td><td>Solo cuando hay varios implementadores: reparte tareas y junta resultados. No escribe código.</td></tr>
+    <tr><td><b>Gate y hook</b></td><td>La máquina</td><td>Bloquea lo que rompe una regla. Verde o rojo.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="junto">
+<h3>Con qué se manejan varios agentes</h3>
+<p>Se usa <b>Orca</b>, que ya está instalado: crea una copia de trabajo por agente, abre cada uno en su terminal y deja leerlos y mandarles mensajes. El kit no depende de Orca; lo único que exige es una copia de trabajo por agente y el gate. En la entrevista usan las herramientas de Cursor (ventana de agentes y agentes en la nube), que son de pago y dependen de la nube.</p>
+</div>
+
+<div class="junto">
+<h3>Qué modelo y qué esfuerzo usa cada rol</h3>
+<table>
+  <thead><tr><th style="width:40%">Rol</th><th>Modelo</th><th style="width:16%">Esfuerzo</th></tr></thead>
+  <tbody>
+    <tr><td>Planificador</td><td>El más capaz (Fable u Opus)</td><td>Alto</td></tr>
+    <tr><td>Revisor</td><td>El más capaz, distinto del implementador</td><td>Alto</td></tr>
+    <tr><td>Implementador, tarea ya definida</td><td>Sonnet</td><td>Medio</td></tr>
+    <tr><td>Implementador, cambio mecánico</td><td>Haiku o Sonnet</td><td>Bajo</td></tr>
+    <tr><td>Coordinador</td><td>Sonnet</td><td>Medio</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="chico">Esta tabla es un punto de partida propio, no viene de la entrevista y no está medida. La entrevista solo dice que el juez sea de un modelo distinto y que no hace falta el modelo más grande. Hoy en la máquina solo está Claude Code, así que el revisor es otro modelo de la misma familia. El gate anota qué modelo corrió cada tarea para poder compararlos. Detalle en <code>docs/decisiones/0005-roles-gestor-y-modelos.md</code>.</p>
+
+<div class="junto">
+<h2>9. Qué va en cada lugar</h2>
+<figure>
+  <div class="fila">
+    <div class="caja"><b>Global</b>La máquina de cada persona.<br><br>Guarda preferencias personales.<br><br><span class="chico">Ejemplo: no atribuir commits a Claude.</span></div>
+    <div class="caja oscura"><b>Kit (agent-kit)</b>Un repo aparte.<br><br>Guarda el método y las plantillas. Nunca nombra un proyecto.<br><br><span style="font-size:8.8pt;opacity:.85">Ejemplo: el instalador y la plantilla del gate.</span></div>
+    <div class="caja azul"><b>Proyecto</b>El repo de cada proyecto.<br><br>Guarda los hechos: su <code>AGENTS.md</code>, los pasos de su gate, sus specs y su mapa.<br><br><span class="chico">Ejemplo: "un módulo solo entra a otro por <code>spi</code>".</span></div>
+  </div>
+  <figcaption>Figura 7. El kit pide "corré el gate" y cada proyecto responde con sus propios comandos.</figcaption>
+</figure>
+</div>
+<p>Para sumar un proyecto se corre el instalador una vez. Copia las plantillas que falten y nunca pisa un archivo que ya existe. Recién instalado, el gate falla a propósito, porque un gate que pasa sin verificar nada es peor que no tenerlo.</p>
+<pre>sh D:/agent-kit/install.sh D:/ruta/al/repo</pre>
+
+<div class="junto">
+<h2>10. Cómo crece</h2>
+<p>El método no se arma entero por adelantado. Empieza chico y crece con cada fallo real. Tampoco se copian prohibiciones de otros equipos "por las dudas".</p>
+<figure>
+  <div class="fila">
+    <div class="caja roja"><b>1. Fallo</b>Se observa un error real.</div>
+    <div class="flecha-lado">→</div>
+    <div class="caja"><b>2. ¿Se repite?</b>Una vez: se corrige. Dos veces: es una clase de error.</div>
+    <div class="flecha-lado">→</div>
+    <div class="caja dura"><b>3. Regla</b>En la capa más alta posible: arquitectura, gate o instrucción.</div>
+    <div class="flecha-lado">→</div>
+    <div class="caja dura"><b>4. Prueba</b>El control nuevo tiene que fallar contra el error real.</div>
+    <div class="flecha-lado">→</div>
+    <div class="caja"><b>5. Tabla</b>Queda anotada con lo que la hace cumplir.</div>
+  </div>
+  <figcaption>Figura 8. De fallo a regla. Un comentario de revisión que se repite es una regla que falta. Cada fallo se anota en <code>docs/fallos.md</code>, y ahí se ve si ya pasó antes.</figcaption>
+</figure>
+</div>
+
+<div class="junto">
+<h2>11. Qué se mide</h2>
+<p>Medir sirve para dos cosas: saber si el método funciona y tener datos para la tesis.</p>
+<table>
+  <thead><tr><th style="width:38%">Medida</th><th>De dónde sale</th><th style="width:14%">Estado</th></tr></thead>
+  <tbody>
+    <tr><td>Corridas del gate y cuántas terminan en rojo</td><td>Registro del gate</td><td><span class="estado listo">Lista</span></td></tr>
+    <tr><td>Qué control falla más seguido</td><td>Registro del gate</td><td><span class="estado listo">Lista</span></td></tr>
+    <tr><td>Cuánto tarda el gate y cada control</td><td>Registro del gate</td><td><span class="estado listo">Lista</span></td></tr>
+    <tr><td>Qué agente corrió el gate y para qué tarea</td><td>Registro del gate</td><td><span class="estado listo">Lista</span></td></tr>
+    <tr><td>Intervenciones humanas por tarea</td><td><code>docs/fallos.md</code>, una fila por corrección</td><td><span class="estado listo">Lista</span></td></tr>
+    <tr><td>Comentarios de revisión convertidos en regla</td><td><code>docs/fallos.md</code></td><td><span class="estado listo">Lista</span></td></tr>
+    <tr><td>Fallos que se repiten</td><td><code>docs/fallos.md</code></td><td><span class="estado listo">Lista</span></td></tr>
+  </tbody>
+</table>
+</div>
+<p class="chico">El registro del gate vive dentro de la carpeta <code>.git</code> del proyecto. No está respaldado: hay que copiarlo a un lugar seguro al cerrar cada etapa. <code>docs/fallos.md</code> sí queda guardado en git, pero se llena a mano: si no se anota una corrección, la medida sale mejor de lo que es. Todavía no hay datos de ninguna medida.</p>
+
+<div class="junto">
+<h2>12. Qué falta</h2>
+<table>
+  <thead><tr><th style="width:8%">Orden</th><th>Qué</th><th style="width:26%">De quién depende</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Definir cómo se anotan las dos medidas que no salen del gate. <b>Hecho.</b></td><td>Del kit</td></tr>
+    <tr><td>2</td><td>Decidir si el kit es personal o para el grupo.</td><td>De Facundo</td></tr>
+    <tr><td>3</td><td>Datos de la tesis: carrera, nivel y formato.</td><td>De Facundo</td></tr>
+    <tr><td>4</td><td>Instalar el kit en AulaQuest y hacer el piloto (guía 2).</td><td>Del kit cerrado</td></tr>
+    <tr><td>5</td><td>Skills generales de SDD y de revisión, y evals.</td><td>De los fallos del piloto</td></tr>
+  </tbody>
+</table>
+</div>
+<h3>Preguntas abiertas, para medir</h3>
+<ol>
+  <li>¿Conviene spec, plan y tareas antes del código, o prototipos primero y plan al final? Lauren Tan no planifica; este método sí.</li>
+  <li>¿Cuánto aporta la revisión por otro agente cuando los dos son del mismo proveedor de modelos?</li>
+  <li>¿Cuánto cuesta armar el arnés frente a lo que ahorra después?</li>
+</ol>
+<div class="nota"><strong>Límite a tener presente:</strong> la autora de la fuente principal trabaja en un laboratorio de IA con tokens ilimitados, y dice que su método no es para todos igual. La evidencia independiente sobre estos métodos es escasa. Ese es el hueco que la tesis puede ocupar.</div>
+
+<div class="junto">
+<h2>13. Glosario</h2>
+<table>
+  <tbody>
+    <tr><td style="width:22%"><strong>Agente</strong></td><td>Un programa de IA que lee código, lo cambia y corre comandos por su cuenta.</td></tr>
+    <tr><td><strong>Arnés</strong></td><td>Todo lo que rodea al agente para que su trabajo sea confiable: reglas, controles y forma de trabajo.</td></tr>
+    <tr><td><strong>Gate</strong></td><td>El comando único que dice si un cambio está bien. Verde pasa, rojo no.</td></tr>
+    <tr><td><strong>Hook</strong></td><td>Un script que Git corre solo en cierto momento. Acá, antes de cada push.</td></tr>
+    <tr><td><strong>SDD</strong></td><td>Desarrollo guiado por especificación: se escribe qué se quiere antes de escribir el código.</td></tr>
+    <tr><td><strong>Spec</strong></td><td>El documento que dice qué problema se resuelve y cómo se sabe que quedó resuelto.</td></tr>
+    <tr><td><strong>Lint</strong></td><td>Una herramienta que revisa el código sin correrlo y marca patrones prohibidos.</td></tr>
+    <tr><td><strong>Test de arquitectura</strong></td><td>Un test que no prueba funciones, sino la estructura: quién puede usar a quién.</td></tr>
+    <tr><td><strong>Skill</strong></td><td>Un archivo de instrucciones que el agente carga para un tipo de tarea.</td></tr>
+    <tr><td><strong>Eval</strong></td><td>Una prueba para una instrucción: mide si el agente trabaja mejor con ella.</td></tr>
+    <tr><td><strong>Worktree</strong></td><td>Una copia de trabajo extra del mismo repo. Permite que varios agentes trabajen sin pisarse.</td></tr>
+    <tr><td><strong>Capa dura / blanda</strong></td><td>Dura: una máquina la hace cumplir. Blanda: depende de que el agente lea y obedezca.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>14. Fuentes</h2>
+<ul>
+  <li><strong>Entrevista a Lauren Tan</strong> (fuente principal). Video completo: youtube.com/watch?v=PcO998TSzIs. Transcripción en <code>docs/fuentes/</code>.</li>
+  <li><strong>pstack</strong>, el plugin de Lauren Tan: github.com/cursor/plugins, carpeta <code>pstack</code>. Análisis en <code>docs/decisiones/0003-pstack.md</code>.</li>
+  <li><strong>Anthropic</strong>, artículos de ingeniería sobre arneses para agentes de larga duración: evaluador separado, registro de progreso y salida de tests corta.</li>
+  <li><strong>Martin Fowler y Thoughtworks</strong>, "harness engineering": guías antes del trabajo y sensores después.</li>
+  <li><strong>Evidencia empírica:</strong> arXiv 2507.00788 y 2601.13597. Se revisaron en una sesión anterior; falta releerlos antes de citarlos en la tesis.</li>
+</ul>
+<p class="chico">El video resumen "Así usa la IA una ingeniera de SpaceX" tiene errores frente a la entrevista (un repositorio por funcionalidad, 50 agentes). No se usa como fuente.</p>
+
+</body>
+</html>

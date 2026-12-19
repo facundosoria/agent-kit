@@ -1,0 +1,10 @@
+#!/bin/sh
+# Instalado por agent-kit: no sale ningún push con el gate en rojo.
+raiz=$(git rev-parse --show-toplevel)
+if [ ! -f "$raiz/scripts/gate" ]; then
+  echo "pre-push: falta scripts/gate" >&2
+  exit 1
+fi
+GATE_ORIGEN=pre-push
+export GATE_ORIGEN
+exec sh "$raiz/scripts/gate" </dev/null

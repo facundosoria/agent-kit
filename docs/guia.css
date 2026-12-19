@@ -1,0 +1,70 @@
+/* Estilo compartido de las guías en PDF. Se imprime en A4 con docs/generar-pdf.sh. */
+@page {
+  size: A4;
+  margin: 17mm 16mm 18mm 16mm;
+  @bottom-center { content: counter(page); font: 8pt "Segoe UI", sans-serif; color: #7b8794; }
+}
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html { font: 10.5pt/1.5 "Segoe UI", system-ui, sans-serif; color: #1f2933; }
+body { margin: 0; }
+
+h1 { font-size: 25pt; line-height: 1.15; margin: 0 0 8pt; letter-spacing: -0.3pt; }
+h2 { font-size: 15pt; line-height: 1.25; margin: 20pt 0 6pt; padding-top: 9pt; border-top: 1.5pt solid #1f2933; break-after: avoid; }
+h3 { font-size: 11.5pt; margin: 13pt 0 4pt; break-after: avoid; }
+p { margin: 0 0 7pt; }
+ul, ol { margin: 0 0 8pt; padding-left: 16pt; }
+li { margin-bottom: 2pt; }
+strong { font-weight: 600; }
+code { font: 9pt Consolas, "Courier New", monospace; background: #eef2f6; padding: 0 2.5pt; border-radius: 2pt; }
+pre { font: 8.8pt/1.45 Consolas, "Courier New", monospace; background: #f4f6f8; border: 0.5pt solid #cbd2d9; border-radius: 4pt; padding: 7pt 9pt; margin: 6pt 0 10pt; white-space: pre-wrap; break-inside: avoid; }
+
+.portada { padding: 34mm 0 0; break-after: page; }
+.portada .sobre { font-size: 9.5pt; letter-spacing: 1.2pt; text-transform: uppercase; color: #52606d; margin-bottom: 10pt; }
+.portada .bajada { font-size: 13pt; color: #3e4c59; max-width: 135mm; margin-bottom: 26pt; }
+.portada dl { font-size: 9.5pt; color: #3e4c59; margin: 0; display: grid; grid-template-columns: 34mm 1fr; row-gap: 3pt; border-top: 0.5pt solid #9aa5b1; padding-top: 10pt; }
+.portada dt { font-weight: 600; }
+.portada dd { margin: 0; }
+.indice { margin-top: 24pt; font-size: 10pt; columns: 2; column-gap: 14mm; padding-left: 16pt; }
+
+table { width: 100%; border-collapse: collapse; font-size: 9.3pt; line-height: 1.4; margin: 6pt 0 11pt; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th { text-align: left; font-weight: 600; background: #eef2f6; border-bottom: 1pt solid #9aa5b1; padding: 4.5pt 6pt; }
+td { padding: 4.5pt 6pt; border-bottom: 0.5pt solid #cbd2d9; vertical-align: top; }
+
+figure { margin: 9pt 0 13pt; break-inside: avoid; }
+figcaption { font-size: 8.6pt; color: #52606d; margin-top: 5pt; }
+svg { display: block; width: 100%; height: auto; }
+
+.caja { border: 1pt solid #9aa5b1; border-radius: 5pt; padding: 6pt 8pt; background: #fff; font-size: 9.3pt; line-height: 1.38; }
+.caja b { display: block; font-size: 10pt; margin-bottom: 1.5pt; }
+.caja.centro { text-align: center; }
+.oscura { background: #1f2933; border-color: #1f2933; color: #fff; }
+.dura { border-color: #2f855a; background: #edf7f1; }
+.blanda { border-color: #b7791f; background: #fdf6e7; }
+.roja { border-color: #c53030; background: #fdeeee; }
+.azul { border-color: #2b6cb0; background: #ebf3fb; }
+.gris { background: #f4f6f8; }
+
+.fila { display: flex; gap: 7pt; align-items: stretch; }
+.fila > .caja { flex: 1; }
+.flecha { text-align: center; color: #52606d; font-size: 8.6pt; line-height: 1.2; padding: 3pt 0; }
+.flecha span { font-size: 12pt; display: block; line-height: 1; }
+.flecha-lado { flex: 0 0 auto; align-self: center; color: #52606d; font-size: 13pt; }
+
+.pasos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6pt; }
+.pasos .caja { padding: 5pt 6pt; font-size: 8.7pt; }
+.pasos .n { display: inline-block; font-weight: 700; font-size: 9pt; margin-right: 3pt; }
+.leyenda { display: flex; gap: 12pt; font-size: 8.6pt; color: #3e4c59; margin-top: 6pt; }
+.leyenda i { display: inline-block; width: 9pt; height: 9pt; border-radius: 2pt; border: 1pt solid; vertical-align: -1pt; margin-right: 3pt; }
+
+.nota { border-left: 3pt solid #b7791f; background: #fdf6e7; padding: 6pt 9pt; margin: 8pt 0 10pt; font-size: 9.5pt; break-inside: avoid; }
+.nota.ok { border-color: #2f855a; background: #edf7f1; }
+.estado { display: inline-block; font-size: 8.3pt; font-weight: 600; padding: 0 5pt; border-radius: 8pt; border: 0.8pt solid; white-space: nowrap; }
+.estado.listo { color: #22693f; border-color: #2f855a; background: #edf7f1; }
+.estado.falta { color: #8a5a12; border-color: #b7791f; background: #fdf6e7; }
+.estado.despues { color: #52606d; border-color: #9aa5b1; background: #f4f6f8; }
+.chico { font-size: 8.8pt; color: #52606d; }
+.salto { break-before: page; }
+.junto { break-inside: avoid; }
+.junto > h2:first-child { margin-top: 20pt; }

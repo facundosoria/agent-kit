@@ -2,6 +2,31 @@
 
 Cada versión dice qué agrega y qué fallo la motivó. El detalle está en `docs/decisiones/`.
 
+## 0.6.0 — 2026-12-21
+
+Sale del análisis de 119 charlas de AI Engineer. Decisión
+[0011](docs/decisiones/0011-charlas-ai-engineer.md). Ningún cambio responde todavía a un fallo
+del piloto: es una excepción consciente a la regla de no agregar piezas sin un fallo observado.
+
+- El gate anota si el árbol estaba limpio, cuántas líneas cambió y si el cambio toca los
+  controles. `git gate --recibo` imprime la línea que va en el pull request.
+- Avisos que no ponen rojo: el cambio toca los controles, o pasa de `AVISO_LINEAS` (400).
+- `como_arreglar` y `largo_maximo` para los pasos de `gate.pasos`.
+- La guardia anota cada bloqueo en `guardia-bloqueos.tsv`.
+- `scripts/gate-medidas`: calcula las medidas a partir de los registros.
+- Revisión: primero corre, después lee; lista fija de preguntas; hallazgos bloqueantes o no.
+  Todo hallazgo se anota en `docs/fallos.md`, aceptado o no.
+- Tareas: riesgo, estado de cada criterio, corte vertical. `AGENTS.md`: zonas de lectura
+  completa, tope de pull requests abiertos, origen de cada regla.
+- `docs/metodo/evals.md`: protocolo del primer eval. Todavía no se corrió ninguno.
+- Dos ramas (`develop` y `main`): `proteger-rama.json` protege también `main` y `develop`, y el
+  método dice cómo se trabaja. Decisión [0012](docs/decisiones/0012-dos-ramas.md). La protección
+  nueva no se probó en GitHub.
+
+**Al actualizar:** el motor, la guardia y `gate-medidas` llegan con `--actualizar`. `AGENTS.md`,
+`gate.pasos` y `docs/` son del proyecto: hay que sumar a mano lo nuevo. El registro viejo sigue
+sirviendo: las filas anteriores quedan con menos columnas.
+
 ## 0.5.1 — 2026-12-19
 
 Primer fallo del kit visto en uso real, en AulaQuest.

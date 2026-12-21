@@ -138,3 +138,12 @@ pruebe la app como un usuario, con automatización del navegador (skill de verif
 - https://code.claude.com/docs/en/sandboxing
 - https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents
 - https://www.anthropic.com/engineering/building-effective-agents
+
+## Actualización 2026-12-21 (0.6.0)
+
+Del hueco 3 entra la versión mínima. Cada criterio de una tarea lleva su estado en la evidencia
+(`comprobado`, `no hecho` o `no pude comprobar`), que es lo más chico del archivo de progreso. Los
+tests que ya existían no se prohíben tocar: la revisión pregunta si el cambio los modificó o los
+borró, y el gate avisa si cambiaron los controles. Se detecta, no se prohíbe. El resto del hueco
+sigue sin entrar. La guardia ahora anota cada bloqueo en `guardia-bloqueos.tsv`. Motivo:
+[0011](0011-charlas-ai-engineer.md).

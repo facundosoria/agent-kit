@@ -46,3 +46,12 @@ Esto se resolvió después en [0004](0004-registro-de-fallos.md):
 
 - Quién corrió el gate y para qué tarea: variables `GATE_AGENTE` y `GATE_TAREA`.
 - Intervenciones humanas por tarea y comentarios de revisión convertidos en regla: `docs/fallos.md`.
+
+## Actualización 2026-12-21 (0.6.0)
+
+El registro suma tres columnas al final: `arbol` (`limpio` o `con-cambios`), `lineas` (líneas
+agregadas más borradas contra la rama base) y `controles` (si el cambio toca los controles: el gate,
+la guardia, `.claude/` y los flujos de Actions). Con ellas el registro sirve de evidencia: `git gate --recibo` solo da la línea de una
+corrida verde, con el árbol limpio y del commit que está en HEAD. Un registro con el encabezado
+viejo sigue sirviendo: las filas anteriores quedan con menos columnas. Motivo y límites:
+[0011](0011-charlas-ai-engineer.md).

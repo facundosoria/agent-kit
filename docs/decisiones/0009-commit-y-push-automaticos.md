@@ -145,3 +145,16 @@ rama); merge de la rama principal en la rama y push; actualización de un proyec
 - **`anonimizacion` obligatoria para todos:** un repo privado o sin datos reales no la necesita.
   Cada proyecto la suma a `PASOS_OBLIGATORIOS`.
 - **Cadenas de pull requests para tareas dependientes:** frágiles ante un rechazo en el medio.
+
+## Actualización 2026-12-21 (0.6.0)
+
+**Topes para armar una noche.** Un tope de pull requests abiertos esperando decisión (lo fija
+cada proyecto en su `AGENTS.md`; la plantilla propone 2): con el tope lleno no se empieza otra
+tarea. Tres vueltas entre revisor y autor y, si no se cierra, se escala a la persona. Un aviso del
+gate, sin rojo, cuando el cambio pasa de 400 líneas: el propio material dice que el tamaño no es
+el riesgo.
+
+**El merge automático sigue descartado.** Lo que lo reabriría ahora se mide: tareas aceptadas sin
+corrección humana y merges que después necesitaron arreglo (`scripts/gate-medidas`). Si se
+reabre, por clase de cambio (documentación primero) y con una lista de lo que nunca se mergea
+solo. Motivo: [0011](0011-charlas-ai-engineer.md).

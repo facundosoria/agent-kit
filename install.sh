@@ -4,8 +4,9 @@
 # Uso: sh install.sh [--actualizar] [--con-actions] [ruta-del-repo]   (por defecto, la carpeta actual)
 #
 # Sin opciones: copia lo que falte y nunca pisa un archivo que ya existe.
-# Con --actualizar: además reemplaza los archivos del kit (el motor del gate, el hook y la guardia) por la
-# versión nueva. Los archivos del proyecto (AGENTS.md, scripts/gate.pasos, docs/) no se tocan.
+# Con --actualizar: además reemplaza los archivos del kit (el motor del gate, el script de medidas, el
+# hook y la guardia) por la versión nueva. Los archivos del proyecto (AGENTS.md, scripts/gate.pasos,
+# docs/) no se tocan.
 # Con --con-actions: además instala la segunda corrida del gate en GitHub Actions.
 set -eu
 
@@ -74,6 +75,7 @@ anterior=$(cat "$DEST/.agent-kit-version" 2>/dev/null || echo "sin instalar")
 echo "agent-kit $VERSION en $DEST (antes: $anterior)"
 
 del_kit scripts/gate                  scripts/gate          'agent-kit:motor'
+del_kit scripts/gate-medidas          scripts/gate-medidas  'agent-kit:medidas'
 
 # El hook va a la carpeta de hooks de .git: la comparten todos los worktrees y no depende de la
 # rama. Así un push desde una rama sin el kit también queda frenado.
@@ -126,11 +128,11 @@ if [ "$CON_ACTIONS" = si ] || [ -e "$DEST/scripts/gate-ci" ]; then
   copiar github/workflows/gate.yml    .github/workflows/gate.yml
 fi
 
-chmod +x "$DEST/scripts/gate" 2>/dev/null || true
+chmod +x "$DEST/scripts/gate" "$DEST/scripts/gate-medidas" 2>/dev/null || true
 
 # Los scripts de shell se rompen con finales de línea CRLF.
 # docs/fallos.md: varios agentes agregan filas a la vez; "union" junta las de ambos sin conflicto.
-for regla in "scripts/gate text eol=lf" "scripts/gate.pasos text eol=lf" "scripts/gate-ci text eol=lf" ".claude/hooks/agent-kit-guardia.sh text eol=lf" "docs/fallos.md merge=union"; do
+for regla in "scripts/gate text eol=lf" "scripts/gate.pasos text eol=lf" "scripts/gate-ci text eol=lf" "scripts/gate-medidas text eol=lf" ".claude/hooks/agent-kit-guardia.sh text eol=lf" "docs/fallos.md merge=union"; do
   if ! grep -qxF "$regla" "$DEST/.gitattributes" 2>/dev/null; then
     echo "$regla" >> "$DEST/.gitattributes"
     echo "  .gitattributes: + $regla"

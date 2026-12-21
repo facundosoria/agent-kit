@@ -158,3 +158,20 @@ el riesgo.
 corrección humana y merges que después necesitaron arreglo (`scripts/gate-medidas`). Si se
 reabre, por clase de cambio (documentación primero) y con una lista de lo que nunca se mergea
 solo. Motivo: [0011](0011-charlas-ai-engineer.md).
+
+**Cuándo se prueba el merge automático** (decidido por Facundo el 2026-12-21). No ahora: no hay
+ni un pull request del piloto. Se prueba cuando se cumplan las tres cosas:
+
+1. Al menos 30 tareas cerradas con el flujo completo (rama, pull request, revisión, merge).
+2. De las últimas 20 de riesgo bajo, 18 o más aceptadas sin corrección humana y ninguna con
+   arreglo después del merge (`sh scripts/gate-medidas`).
+3. `docs/fallos.md` al día: sin eso los dos números de arriba mienten.
+
+Entonces se abre solo para tareas de riesgo `bajo`, empezando por las que tocan solo
+documentación, con el gate en verde y la revisión sin hallazgos bloqueantes. Nunca para lo que
+toca una zona de lectura completa ni los controles. Se apaga si un merge automático necesita
+arreglo.
+
+Los números son un punto de partida, no un dato: ninguna fuente midió un umbral (Friedman
+propone 100 pull requests sin comentario humano, como opinión). Activarlo es otra decisión, con
+su cambio en la guardia.

@@ -19,11 +19,24 @@
 #   solo_por_merge <rama>...     rojo en un push a esas ramas: se llega por pull request
 #   PASOS_OBLIGATORIOS="secretos"   pasos sin los que no hay verde (nombres sin espacios).
 #                                En un repo público con datos reales: "secretos anonimizacion"
+#   BASE=main                    rama base: el registro anota las líneas del cambio y si toca
+#                                los controles (sin BASE vale la primera de solo_por_merge)
+#   CONTROLES='^src/test/.*ArchTest|^\.eslintrc'   archivos de control del proyecto, además de
+#                                scripts/gate*, .claude/ y .github/workflows/ (regex extendida)
+#   AVISO_LINEAS=400             avisa si el cambio pasa de esas líneas (0 = sin aviso)
+#   como_arreglar "<texto>"      va antes de un paso: si falla, dice cómo se arregla
+#   largo_maximo <archivo> <n>   control: el archivo no pasa de n líneas
+#
+# Cada paso que puede fallar por un atajo del agente lleva su como_arreglar: una regla sin
+# instrucción invita a comentar código o agregar excepciones.
 #
 # Ejemplos:
 #   solo_por_merge main
+#   solo_por_merge main develop   # con dos ramas; las tareas salen de develop: BASE=develop
 #   paso "secretos"      secretos
+#   paso "agents-corto"  largo_maximo AGENTS.md 80
 #   paso "compilar"      ./mvnw -q -DskipTests compile
+#   como_arreglar "usá el paquete spi del otro módulo; no agregues excepciones al test"
 #   paso "arquitectura"  ./mvnw -q test -Dtest='*ArchTest'
 #   paso "tests"         ./mvnw -q test
 #   paso "lint front"    npm --prefix frontend run lint

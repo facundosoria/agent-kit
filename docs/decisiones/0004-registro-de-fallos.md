@@ -56,3 +56,11 @@ El identificador de tarea es el mismo en los dos lados: `<carpeta de la spec>/T<
 - **Detectar las correcciones automáticamente leyendo las conversaciones:** depende del agente
   que se use y de dónde guarda sus sesiones.
 - **Un script que calcule las medidas:** todavía no hay datos. Se hace cuando el piloto los tenga.
+
+## Actualización 2026-12-21 (0.6.0)
+
+Los valores de `docs/fallos.md` cambian. "Quién lo vio" suma `despues-del-merge` (el fallo
+apareció con el cambio ya mergeado). "Qué se hizo" suma `descartado: <motivo>` para un hallazgo de
+la revisión que no se aceptó. Ahora se anota todo hallazgo que entrega la revisión, no solo los
+confirmados: así se mide cuántos se aceptan. El script de medidas que esta decisión dejaba para
+después ya existe: `scripts/gate-medidas`. Motivo: [0011](0011-charlas-ai-engineer.md).

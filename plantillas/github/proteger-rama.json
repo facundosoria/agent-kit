@@ -1,8 +1,8 @@
 {
-  "name": "rama principal: solo por pull request y con el gate en verde",
+  "name": "ramas protegidas: solo por pull request y con el gate en verde",
   "target": "branch",
   "enforcement": "active",
-  "conditions": { "ref_name": { "include": ["~DEFAULT_BRANCH"], "exclude": [] } },
+  "conditions": { "ref_name": { "include": ["~DEFAULT_BRANCH", "refs/heads/main", "refs/heads/develop"], "exclude": [] } },
   "rules": [
     { "type": "deletion" },
     { "type": "non_fast_forward" },

@@ -14,15 +14,16 @@ Un repo "habla agent-kit" cuando tiene esto:
 |---|---|
 | `AGENTS.md` | Qué es el proyecto, arquitectura, comandos y reglas, en una página |
 | `CLAUDE.md` | Solo importa `AGENTS.md`, para que Claude Code lo lea |
-| `scripts/gate` | El motor del gate: un único comando (`git gate`) que dice si el cambio está bien. Muestra solo lo que falló y registra cada corrida. Es del kit: no se edita |
+| `scripts/gate` | El motor del gate: un único comando (`git gate`) que dice si el cambio está bien. Muestra solo lo que falló y registra cada corrida, con el árbol limpio o no, el tamaño del cambio y si toca los controles. `git gate --recibo` da la línea para el pull request. Es del kit: no se edita |
 | `scripts/gate.pasos` | Los pasos del gate de ese proyecto. Es del proyecto: el kit nunca lo pisa |
 | Hook `pre-push` (en `.git/hooks`) | Corre el gate antes de cada push, sobre lo que sale; si está rojo, no sale |
-| `.claude/hooks/agent-kit-guardia.sh` | La guardia: bloquea lo que el agente no decide (saltear o forzar un push, mergear, tocar los hooks). Es del kit |
+| `.claude/hooks/agent-kit-guardia.sh` | La guardia: bloquea lo que el agente no decide (saltear o forzar un push, mergear, tocar los hooks) y anota cada bloqueo. Es del kit |
+| `scripts/gate-medidas` | `sh scripts/gate-medidas` calcula las medidas a partir del registro del gate, de los bloqueos de la guardia y de `docs/fallos.md`. Solo lee. Es del kit |
 | `.claude/settings.json` | Carga la guardia y suma reglas de permisos. Es del proyecto |
 | `.agent-kit-version` | Qué versión del kit tiene instalada |
 | `docs/specs/<trabajo>/` | `spec.md`, `plan.md` y `tareas.md` de cada trabajo |
 | `docs/revision.md` | Cómo revisa un agente el cambio de otro: lo corre y demuestra cada hallazgo |
-| `docs/fallos.md` | Una fila por cada corrección a un agente. Dice cuándo un fallo se repite y mide la ayuda humana por tarea |
+| `docs/fallos.md` | Una fila por cada corrección a un agente y por cada hallazgo de la revisión, aceptado o no. Dice cuándo un fallo se repite, mide la ayuda humana por tarea y cuánto aporta la revisión |
 | `docs/mapa-funcionalidades/` | Un archivo por funcionalidad: cómo se llega, cómo se prueba y qué prueba que funciona |
 
 Los tres mecanismos quedan así:
@@ -30,7 +31,8 @@ Los tres mecanismos quedan así:
 - **Guardrails:** el gate + `pre-push` + reglas de arquitectura ejecutables dentro del gate, y la
   guardia, que frena al agente antes de que corra un comando que no le toca.
 - **Feedback loop:** el agente corre el gate y prueba la app (con el mapa) antes de decir "listo".
-- **Evals:** solo para las skills de este kit, que son las que se usan en todos lados.
+- **Evals:** solo para las skills de este kit, que son las que se usan en todos lados. El protocolo
+  está en `docs/metodo/evals.md`.
 
 ## Instalar en un proyecto
 
@@ -54,7 +56,8 @@ El agente hace commit y push de la rama de su tarea y abre el pull request. La p
 el merge. Para que eso sea seguro, el proyecto necesita:
 
 1. Los pasos `secretos` y, si tiene datos reales, `anonimizacion` en `scripts/gate.pasos`.
-2. `solo_por_merge <rama principal>` al principio de `scripts/gate.pasos`.
+2. `solo_por_merge <rama principal>` al principio de `scripts/gate.pasos`. Con dos ramas:
+   `solo_por_merge main develop` y `BASE=develop` (`docs/decisiones/0012-dos-ramas.md`).
 3. Del lado de GitHub, una vez subido el flujo de Actions:
    `gh api -X POST repos/<dueño>/<repo>/rulesets --input D:/agent-kit/plantillas/github/proteger-rama.json`
 
@@ -70,7 +73,7 @@ commiteado para que la guardia llegue a cada copia de trabajo.
 sh D:/agent-kit/install.sh --actualizar D:/ruta/al/repo
 ```
 
-Reemplaza solo los archivos del kit (el motor del gate, el hook y la guardia). `AGENTS.md`, los pasos del gate
+Reemplaza solo los archivos del kit (el motor del gate, `gate-medidas`, el hook y la guardia). `AGENTS.md`, los pasos del gate
 y `docs/` no se tocan. Qué cambió en cada versión: `CHANGELOG.md`.
 
 Una mejora que aparece en un proyecto se corrige acá, nunca solo en el proyecto, y después se
@@ -95,10 +98,10 @@ sigue siendo el control principal. Hay que completar la sección "Preparar" de
 
 Esto no se puede cerrar sin haber usado el kit en un proyecto real:
 
-- Evals: probar con un grupo de control si `docs/revision.md` y las plantillas de specs mejoran el
-  resultado, y borrar lo que no.
+- Evals: el protocolo está escrito (`docs/metodo/evals.md`) y falta correr el primero: probar con
+  un grupo de control si `docs/revision.md` y las plantillas de specs mejoran el resultado, y
+  borrar lo que no.
 - Convertir en skill lo que se repita igual en varios proyectos.
-- Un comando que calcule las medidas a partir del registro del gate y de `docs/fallos.md`.
 - La primera noche con 2 o 3 tareas independientes y un pull request por tarea.
 
 Ideas evaluadas que no entran todavía: `docs/decisiones/0008-ideas-evaluadas.md`.

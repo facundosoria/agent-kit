@@ -26,3 +26,12 @@ vio el fallo, y porque un agente que agrega reglas solo hace crecer la capa más
 Los videos de resumen sobre la entrevista de Lauren Tan (ConquerAI, Gumirov Brothers) tienen
 errores frente a la entrevista o mezclan fuentes sin distinguirlas. Sirven como pista, no para
 citar.
+
+## Actualización 2026-12-21 (0.6.0)
+
+El análisis de las charlas de AI Engineer volvió a mirar estas ideas y no trajo un dato nuevo
+que las haga entrar. El jardinero sigue afuera: ninguna fuente midió si las reglas que propone
+bajan el fallo, y hay dos contraejemplos (un agente de reflexión que corrió semanas con salida
+vacía sin que nadie lo notara, y el exceso de reglas que paralizó a los agentes). La condición de
+arriba sigue siendo la correcta. Lo barato que sí entró es un conteo, no un agente: las clases
+repetidas sin regla, en `scripts/gate-medidas`. Detalle: [0011](0011-charlas-ai-engineer.md).

@@ -13,7 +13,7 @@
   <p class="bajada">El método, explicado paso a paso: qué problema resuelve, qué técnicas usa y cómo se trabaja con él todos los días.</p>
   <dl>
     <dt>Para quién</dt><dd>Guía propia, para leer y entender el método completo.</dd>
-    <dt>Fecha</dt><dd>19 de diciembre de 2026</dd>
+    <dt>Fecha</dt><dd>21 de diciembre de 2026</dd>
     <dt>Estado</dt><dd>El kit está armado y probado en un repo de prueba. Todavía no se usó en un proyecto real.</dd>
     <dt>Referencia corta</dt><dd><code>docs/metodo/metodo.md</code></dd>
   </dl>
@@ -51,7 +51,7 @@
   </div>
   <div class="flecha"><span>↓</span>todo eso deja datos y fallos</div>
   <div class="fila">
-    <div class="caja"><b>Medición</b>El gate anota cada corrida: resultado, duración y qué paso falló.</div>
+    <div class="caja"><b>Medición</b>El gate anota cada corrida: resultado, duración, qué paso falló y si el árbol estaba limpio.</div>
     <div class="caja blanda"><b>Crecimiento</b>Un fallo que se repite se convierte en regla, en la capa más alta posible. Así el arnés mejora con el uso.</div>
   </div>
   <div class="flecha"><span>↓</span>el resultado</div>
@@ -108,6 +108,8 @@
 
 <div class="nota"><strong>La regla para decidir:</strong> una regla va siempre en la capa más alta que se pueda. Si se puede comprobar con código, va al gate y no al <code>AGENTS.md</code>. Un proyecto que solo tiene instrucciones escritas termina desordenado, tarde o temprano.</div>
 
+<p>Tres aclaraciones. Una regla dura lleva al lado una instrucción corta que dice cómo cumplirla (<code>como_arreglar</code>, en el gate): sin ella, el agente tiende a comentar el código o a agregar excepciones. "No agregar piezas sin un fallo observado" habla del kit; las reglas de lint y de arquitectura son del proyecto y pueden empezar estrictas. Y <code>AGENTS.md</code> se mantiene corto, no por capacidad del modelo, sino por los conflictos entre reglas y porque lo que no se puede verificar se olvida igual.</p>
+
 <div class="junto">
 <h2>4. Arquitectura pensada para agentes</h2>
 <p>Un agente trabaja con memoria limitada, no recuerda la sesión anterior y copia el ejemplo que tiene más cerca. La arquitectura se arma teniendo eso en cuenta. Estos principios vienen de la arquitectura "Dune" que describe Lauren Tan, adaptados para cualquier stack.</p>
@@ -159,11 +161,11 @@
 <h2>5. Los tres mecanismos</h2>
 <figure>
   <div class="fila">
-    <div class="caja azul"><b>1. Feedback loop</b>El agente comprueba su propio trabajo antes de decir "listo".<br><br><strong>Cómo:</strong> corre el gate, prueba el cambio en la app y entrega la evidencia. Para llegar a cada pantalla usa el mapa de funcionalidades.<br><br><strong>Para qué:</strong> que el código sea correcto sin que una persona lo pruebe a mano.</div>
+    <div class="caja azul"><b>1. Feedback loop</b>El agente comprueba su propio trabajo antes de decir "listo".<br><br><strong>Cómo:</strong> corre el gate, prueba el cambio en la app y entrega la evidencia. Para llegar a cada pantalla usa el mapa de funcionalidades. La evidencia es el recibo del gate, no el relato del agente.<br><br><strong>Para qué:</strong> que el código sea correcto sin que una persona lo pruebe a mano.</div>
     <div class="caja dura"><b>2. Guardrails</b>Reglas que no se pueden saltar.<br><br><strong>Cómo:</strong> el gate reúne todos los controles en un comando. Un hook lo corre antes de cada push; con gate rojo, el push no sale. Sin el control de secretos no hay verde.<br><br><strong>Para qué:</strong> que el código sea bueno, no solo correcto.</div>
-    <div class="caja blanda"><b>3. Evals</b>Pruebas para las instrucciones.<br><br><strong>Cómo:</strong> se le da la misma tarea a agentes con y sin una instrucción, sin que sepan que es una prueba, y se compara el resultado.<br><br><strong>Para qué:</strong> saber si una skill o una regla escrita sirve. Si no mejora nada, se borra.</div>
+    <div class="caja blanda"><b>3. Evals</b>Pruebas para las instrucciones.<br><br><strong>Cómo:</strong> se le da la misma tarea a agentes con y sin una instrucción, sin que sepan que es una prueba, y se compara el resultado.<br><br><strong>Para qué:</strong> saber si una skill o una regla escrita sirve. Si no mejora nada, se borra. Protocolo en <code>docs/metodo/evals.md</code>.</div>
   </div>
-  <figcaption>Figura 5. Los tres mecanismos. Los dos primeros ya están en el kit. Los evals llegan después del primer proyecto real.</figcaption>
+  <figcaption>Figura 5. Los tres mecanismos. Los dos primeros ya están en el kit. El protocolo de los evals está escrito; falta correr el primero.</figcaption>
 </figure>
 </div>
 
@@ -179,7 +181,7 @@ GATE ROJO: falló "tests"</pre>
 
 <div class="junto">
 <h2>6. El flujo, paso a paso</h2>
-<p>Así se hace un trabajo, desde que se pide hasta que queda integrado. Se usa SDD liviano: spec, plan y tareas, solo para trabajo que no sea trivial.</p>
+<p>Así se hace un trabajo, desde que se pide hasta que queda integrado. Se usa SDD liviano: spec, plan y tareas, solo para lo que sale caro si sale mal.</p>
 
 <figure>
   <div class="pasos">
@@ -187,12 +189,12 @@ GATE ROJO: falló "tests"</pre>
     <div class="caja gris"><b><span class="n">2</span>Spec</b>El problema y los criterios de aceptación, comprobables.</div>
     <div class="caja azul"><b><span class="n">3</span>Dudas</b>Se resuelven con un prototipo descartable, no discutiendo.</div>
     <div class="caja azul"><b><span class="n">4</span>Plan</b>Contratos, qué se toca y cómo se verifica.</div>
-    <div class="caja azul"><b><span class="n">5</span>Tareas</b>Qué puede tocar cada una, cuándo está lista y su evidencia.</div>
+    <div class="caja azul"><b><span class="n">5</span>Tareas</b>Por funcionalidad de punta a punta. Qué puede tocar cada una, cuándo está lista, su evidencia y su riesgo.</div>
     <div class="caja azul"><b><span class="n">6</span>Código</b>Un agente por tarea, cada uno en su copia de trabajo.</div>
     <div class="caja azul"><b><span class="n">7</span>Verificación</b>El mismo agente: gate en verde y evidencia.</div>
-    <div class="caja dura"><b><span class="n">8</span>Push y pull request</b>El agente sube su rama. El hook corre el gate: con rojo no sale.</div>
-    <div class="caja blanda"><b><span class="n">9</span>Revisión</b>Otro agente corre el cambio. Solo cuenta lo que demuestra.</div>
-    <div class="caja gris"><b><span class="n">10</span>Control y merge</b>La persona mira la evidencia y acepta o rechaza el pull request.</div>
+    <div class="caja dura"><b><span class="n">8</span>Push y pull request</b>El agente sube su rama. El hook corre el gate: con rojo no sale. El pull request lleva el recibo.</div>
+    <div class="caja blanda"><b><span class="n">9</span>Revisión</b>Otro agente corre el cambio y después lee. Solo cuenta lo que demuestra.</div>
+    <div class="caja gris"><b><span class="n">10</span>Control y merge</b>La persona lee entero lo de riesgo alto, mira la evidencia del resto y decide.</div>
   </div>
   <div class="leyenda">
     <span><i style="background:#f4f6f8;border-color:#9aa5b1"></i>Persona</span>
@@ -211,14 +213,14 @@ GATE ROJO: falló "tests"</pre>
     <tr><td>2. Spec</td><td>Describe el problema y el resultado, sin hablar de la solución. Cada criterio se tiene que poder comprobar con un test o con un paso en la app.</td></tr>
     <tr><td>3. Dudas</td><td>Si una duda se puede responder corriendo algo, se hace un prototipo que después se tira. Sale más barato que discutir un plan en el aire.</td></tr>
     <tr><td>4. Plan</td><td>Fija los contratos (endpoints, interfaces, datos) antes del código, para que varias tareas avancen en paralelo sin pisarse.</td></tr>
-    <tr><td>5. Tareas</td><td>Cada tarea se le puede dar a un agente que no sabe nada más. Dice qué puede tocar y qué no. Dos tareas en paralelo no tocan los mismos archivos.</td></tr>
+    <tr><td>5. Tareas</td><td>Cada tarea se le puede dar a un agente que no sabe nada más. Dice qué puede tocar y qué no. Dos tareas en paralelo no tocan los mismos archivos. Se cortan por funcionalidad de punta a punta, no por capa: la primera deja algo que funciona. Cada una lleva su riesgo, <code>bajo</code> o <code>alto</code>, con el motivo: es alto si no se deshace con un revert o si toca una zona de lectura completa del <code>AGENTS.md</code>. Sin dato, es alto.</td></tr>
     <tr><td>6 y 7. Código y verificación</td><td>El agente escribe, corre el gate y prueba el cambio. Entrega evidencia que se pueda mirar: la salida del comando, una captura, el valor guardado. "Funciona" no es evidencia.</td></tr>
-    <tr><td>8. Push y pull request</td><td>Con el gate en verde, el agente hace commit, sube la rama de su tarea y abre el pull request con la evidencia. Si el gate está rojo se arregla el código: nunca se debilita el gate ni se saltea el hook. El agente nunca sube a la rama principal ni fuerza un push.</td></tr>
-    <tr><td>9. Revisión</td><td>Quien revisa nunca es quien escribió. No alcanza con leer el cambio: hay que correrlo. Un hallazgo cuenta solo si se demuestra.</td></tr>
-    <tr><td>10. Control y merge</td><td>La persona no relee todo. Mira la evidencia, revisa algunos trabajos al azar y acepta o rechaza cada pull request. El merge es lo único que decide a mano.</td></tr>
+    <tr><td>8. Push y pull request</td><td>Con el gate en verde, el agente hace commit, sube la rama de su tarea y abre el pull request con el recibo del gate (<code>git gate --recibo</code>), el enlace a la spec y la evidencia, con el estado de cada criterio: <code>comprobado</code>, <code>no hecho</code> o <code>no pude comprobar</code>. Si el gate está rojo se arregla el código: nunca se debilita el gate ni se saltea el hook. El agente nunca sube a la rama principal ni fuerza un push.</td></tr>
+    <tr><td>9. Revisión</td><td>Quien revisa nunca es quien escribió. No alcanza con leer el cambio: hay que correrlo, y recién después leer lo que dice el autor. Un hallazgo cuenta solo si se demuestra y es bloqueante o no: solo los bloqueantes devuelven el cambio. A la tercera vuelta sin cerrar, se escala a la persona.</td></tr>
+    <tr><td>10. Control y merge</td><td>La persona lee entero el cambio de riesgo alto. Del resto, mira la evidencia y lee una muestra, y acepta o rechaza cada pull request. El merge es lo único que decide a mano.</td></tr>
   </tbody>
 </table>
-<p>Un cambio trivial no lleva spec: va directo a los pasos 6, 7, 8 y 10.</p>
+<p>Lleva spec lo que sale caro si sale mal: toca más de una funcionalidad, cambia un contrato o datos, o no se deshace con un revert. Lo demás va directo a los pasos 6, 7, 8 y 10.</p>
 
 <div class="junto salto">
 <h2>7. Técnicas y métodos</h2>
@@ -226,7 +228,7 @@ GATE ROJO: falló "tests"</pre>
 <table>
   <thead><tr><th style="width:24%">Técnica</th><th>Qué es</th><th style="width:21%">De dónde viene</th><th style="width:13%">Estado</th></tr></thead>
   <tbody>
-    <tr><td>SDD liviano</td><td>Escribir spec, plan y tareas antes del código, solo para trabajo no trivial.</td><td>Spec-driven development</td><td><span class="estado listo">Lista</span></td></tr>
+    <tr><td>SDD liviano</td><td>Escribir spec, plan y tareas antes del código, solo para lo que sale caro si sale mal.</td><td>Spec-driven development</td><td><span class="estado listo">Lista</span></td></tr>
     <tr><td>Gate único con registro</td><td>Un comando que dice si el cambio está bien y anota cada corrida.</td><td>Propio</td><td><span class="estado listo">Lista</span></td></tr>
     <tr><td>Hook de pre-push</td><td>Corre el gate antes de cada push y lo bloquea si está rojo.</td><td>Git</td><td><span class="estado listo">Lista</span></td></tr>
     <tr><td>Guardia del agente</td><td>Frena al agente antes de que corra un comando que no le toca: saltear o forzar un push, mergear, tocar los hooks.</td><td>Hooks de Claude Code</td><td><span class="estado listo">Lista</span></td></tr>
@@ -234,6 +236,7 @@ GATE ROJO: falló "tests"</pre>
     <tr><td>Lint de fronteras</td><td>Reglas que impiden que una parte del front importe de otra.</td><td>ESLint</td><td><span class="estado falta">Por proyecto</span></td></tr>
     <tr><td>Mapa de funcionalidades</td><td>Un archivo por funcionalidad: cómo se llega, cómo se prueba y qué prueba que funciona.</td><td>Lauren Tan</td><td><span class="estado listo">Lista</span></td></tr>
     <tr><td>Evidencia en vez de "listo"</td><td>Cada tarea entrega algo que se puede mirar.</td><td>pstack</td><td><span class="estado listo">Lista</span></td></tr>
+    <tr><td>Recibo del gate</td><td>La evidencia del pull request es la línea del registro del gate, de ese commit y con el árbol limpio.</td><td>Charlas de AI Engineer</td><td><span class="estado listo">Lista</span></td></tr>
     <tr><td>Tabla "regla → qué la hace cumplir"</td><td>Deja a la vista las reglas que nada hace cumplir.</td><td>pstack</td><td><span class="estado listo">Lista</span></td></tr>
     <tr><td>Fallo → regla</td><td>Un error que pasa dos veces se convierte en regla.</td><td>Lauren Tan, pstack</td><td><span class="estado listo">Lista</span></td></tr>
     <tr><td>Prototipo para las dudas</td><td>Responder una duda corriendo algo descartable.</td><td>pstack</td><td><span class="estado listo">En el flujo</span></td></tr>
@@ -241,7 +244,7 @@ GATE ROJO: falló "tests"</pre>
     <tr><td>Registro de decisiones</td><td>Cada decisión de diseño, con su motivo y lo que se descartó.</td><td>Propio</td><td><span class="estado listo">En uso</span></td></tr>
     <tr><td>Revisión por otro agente</td><td>Quien revisa no escribió el código y tiene que correrlo.</td><td>Anthropic, pstack</td><td><span class="estado listo">Lista</span></td></tr>
     <tr><td>Detección de secretos</td><td>Un control que frena claves y contraseñas en el código.</td><td>gitleaks</td><td><span class="estado falta">Por proyecto</span></td></tr>
-    <tr><td>Evals a ciegas</td><td>Probar si una instrucción mejora el resultado, con grupo de control.</td><td>pstack</td><td><span class="estado despues">Después</span></td></tr>
+    <tr><td>Evals a ciegas</td><td>Probar si una instrucción mejora el resultado, con grupo de control. Protocolo en <code>evals.md</code>.</td><td>pstack, charlas de AI Engineer</td><td><span class="estado despues">Sin correr</span></td></tr>
   </tbody>
 </table>
 </div>
@@ -332,6 +335,7 @@ GATE ROJO: falló "tests"</pre>
   </div>
   <figcaption>Figura 8. De fallo a regla. Un comentario de revisión que se repite es una regla que falta. Cada fallo se anota en <code>docs/fallos.md</code>, y ahí se ve si ya pasó antes.</figcaption>
 </figure>
+<p>Las reglas también salen. Cada una lleva en la tabla del <code>AGENTS.md</code> su fecha y el fallo que la motivó. Al cambiar de modelo o de versión del kit se revisan, primero las instrucciones. La que no tuvo ningún fallo desde entonces se borra, y la baja se anota.</p>
 </div>
 
 <div class="junto">
@@ -347,10 +351,18 @@ GATE ROJO: falló "tests"</pre>
     <tr><td>Intervenciones humanas por tarea</td><td><code>docs/fallos.md</code>, una fila por corrección</td><td><span class="estado listo">Lista</span></td></tr>
     <tr><td>Comentarios de revisión convertidos en regla</td><td><code>docs/fallos.md</code></td><td><span class="estado listo">Lista</span></td></tr>
     <tr><td>Fallos que se repiten</td><td><code>docs/fallos.md</code></td><td><span class="estado listo">Lista</span></td></tr>
+    <tr><td>Hallazgos de revisión aceptados</td><td><code>docs/fallos.md</code>, filas de la revisión que no se descartaron</td><td><span class="estado listo">Lista</span></td></tr>
+    <tr><td>Tareas aceptadas sin corrección humana</td><td>Registro del gate y <code>docs/fallos.md</code>. Aproxima "pull requests aceptados sin cambios"</td><td><span class="estado listo">Lista</span></td></tr>
+    <tr><td>Merges que después necesitaron arreglo</td><td><code>docs/fallos.md</code></td><td><span class="estado listo">Lista</span></td></tr>
+    <tr><td>Tamaño del cambio</td><td>Registro del gate (<code>lineas</code>)</td><td><span class="estado listo">Lista</span></td></tr>
+    <tr><td>Verdes que no prueban su commit</td><td>Registro del gate (corridas con el árbol con cambios)</td><td><span class="estado listo">Lista</span></td></tr>
+    <tr><td>Cambios que tocan los controles</td><td>Registro del gate</td><td><span class="estado listo">Lista</span></td></tr>
+    <tr><td>Bloqueos de la guardia</td><td><code>guardia-bloqueos.tsv</code>, por motivo</td><td><span class="estado listo">Lista</span></td></tr>
+    <tr><td>Clases repetidas sin regla</td><td><code>docs/fallos.md</code></td><td><span class="estado listo">Lista</span></td></tr>
   </tbody>
 </table>
 </div>
-<p class="chico">El registro del gate vive dentro de la carpeta <code>.git</code> del proyecto. No está respaldado: hay que copiarlo a un lugar seguro al cerrar cada etapa. <code>docs/fallos.md</code> sí queda guardado en git, pero se llena a mano: si no se anota una corrección, la medida sale mejor de lo que es. Todavía no hay datos de ninguna medida.</p>
+<p class="chico">El registro del gate vive dentro de la carpeta <code>.git</code> del proyecto. No está respaldado: hay que copiarlo a un lugar seguro al cerrar cada etapa. <code>docs/fallos.md</code> sí queda guardado en git, pero se llena a mano: si no se anota una corrección, la medida sale mejor de lo que es. <code>sh scripts/gate-medidas</code> las calcula y solo lee. Todavía no hay datos de ninguna medida.</p>
 
 <div class="junto">
 <h2>12. Qué falta</h2>
@@ -359,19 +371,21 @@ GATE ROJO: falló "tests"</pre>
   <tbody>
     <tr><td>1</td><td>Definir cómo se anotan las dos medidas que no salen del gate. <b>Hecho.</b></td><td>Del kit</td></tr>
     <tr><td></td><td>Versión 0.2: ocho arreglos que salieron del primer intento de instalarlo en AulaQuest, y forma de actualizar un proyecto. <b>Hecho.</b></td><td>Del kit</td></tr>
+    <tr><td></td><td>Versión 0.6.0: 15 cambios que salen del análisis de 119 charlas de AI Engineer (decisión 0011). Ninguno responde a un fallo del piloto. <b>Hecho.</b></td><td>Del kit</td></tr>
     <tr><td>2</td><td>Decidir si el kit es personal o para el grupo. <b>Decidido:</b> personal por ahora.</td><td>De Facundo</td></tr>
     <tr><td>3</td><td>Datos de la tesis: carrera, nivel y formato.</td><td>De Facundo</td></tr>
     <tr><td>4</td><td>Instalar el kit en AulaQuest y hacer el piloto (guía 2). El kit ya está cerrado; AulaQuest no se toca hasta que Facundo lo indique.</td><td>De Facundo</td></tr>
-    <tr><td>5</td><td>Skills generales de SDD y de revisión, y evals.</td><td>De los fallos del piloto</td></tr>
+    <tr><td>5</td><td>Skills generales de SDD y de revisión, y correr el primer eval (el protocolo ya está escrito).</td><td>De los fallos del piloto</td></tr>
   </tbody>
 </table>
 </div>
 <h3>Preguntas abiertas, para medir</h3>
 <ol>
-  <li>¿Conviene spec, plan y tareas antes del código, o prototipos primero y plan al final? Lauren Tan no planifica; este método sí.</li>
-  <li>¿Cuánto aporta la revisión por otro agente cuando los dos son del mismo proveedor de modelos?</li>
-  <li>¿Cuánto cuesta armar el arnés frente a lo que ahorra después?</li>
+  <li>¿Conviene spec, plan y tareas antes del código, o prototipos primero y plan al final? Lauren Tan no planifica; este método sí.<br>Ninguna charla trae un experimento que la responda. El kit la va a medir con el tamaño del cambio y con evals sobre el corte vertical y el criterio de spec.</li>
+  <li>¿Cuánto aporta la revisión por otro agente cuando los dos son del mismo proveedor de modelos?<br>Ninguna charla midió mismo proveedor contra otro. El kit la va a medir con la tasa de hallazgos aceptados y con cuántos fallos ya anotados habría encontrado el revisor.</li>
+  <li>¿Cuánto cuesta armar el arnés frente a lo que ahorra después?<br>Ninguna charla lo midió. El kit la va a medir con la duración del gate, el costo y el tiempo de cada corrida de eval y las medidas de arriba.</li>
 </ol>
+<div class="nota"><strong>Amenazas a la validez:</strong> las reglas salen de las correcciones de una sola persona; las medidas son de cantidad, no de calidad; y el registro lo declara quien corre el gate, no se comprueba.</div>
 <div class="nota"><strong>Límite a tener presente:</strong> la autora de la fuente principal trabaja en un laboratorio de IA con tokens ilimitados, y dice que su método no es para todos igual. La evidencia independiente sobre estos métodos es escasa. Ese es el hueco que la tesis puede ocupar.</div>
 
 <div class="junto">
@@ -387,6 +401,7 @@ GATE ROJO: falló "tests"</pre>
     <tr><td><strong>Lint</strong></td><td>Una herramienta que revisa el código sin correrlo y marca patrones prohibidos.</td></tr>
     <tr><td><strong>Test de arquitectura</strong></td><td>Un test que no prueba funciones, sino la estructura: quién puede usar a quién.</td></tr>
     <tr><td><strong>Skill</strong></td><td>Un archivo de instrucciones que el agente carga para un tipo de tarea.</td></tr>
+    <tr><td><strong>Recibo del gate</strong></td><td>La línea del registro del gate que va en el pull request: commit, resultado, pasos y si el árbol estaba limpio.</td></tr>
     <tr><td><strong>Eval</strong></td><td>Una prueba para una instrucción: mide si el agente trabaja mejor con ella.</td></tr>
     <tr><td><strong>Worktree</strong></td><td>Una copia de trabajo extra del mismo repo. Permite que varios agentes trabajen sin pisarse.</td></tr>
     <tr><td><strong>Capa dura / blanda</strong></td><td>Dura: una máquina la hace cumplir. Blanda: depende de que el agente lea y obedezca.</td></tr>
@@ -400,6 +415,7 @@ GATE ROJO: falló "tests"</pre>
   <li><strong>pstack</strong>, el plugin de Lauren Tan: github.com/cursor/plugins, carpeta <code>pstack</code>. Análisis en <code>docs/decisiones/0003-pstack.md</code>.</li>
   <li><strong>Anthropic</strong>, artículos de ingeniería sobre arneses para agentes de larga duración: evaluador separado, registro de progreso y salida de tests corta.</li>
   <li><strong>Martin Fowler y Thoughtworks</strong>, "harness engineering": guías antes del trabajo y sensores después.</li>
+  <li><strong>Charlas de AI Engineer</strong>: análisis de 119 piezas, en <code>docs/fuentes/charlas-ai-engineer-2026-12.md</code>. Qué se tomó y qué no: <code>docs/decisiones/0011-charlas-ai-engineer.md</code>. Las cifras de estudios de terceros que citan los oradores hay que verificarlas en su origen antes de usarlas en la tesis.</li>
   <li><strong>Evidencia empírica:</strong> arXiv 2507.00788 y 2601.13597. Se revisaron en una sesión anterior; falta releerlos antes de citarlos en la tesis.</li>
 </ul>
 <p class="chico">El video resumen "Así usa la IA una ingeniera de SpaceX" tiene errores frente a la entrevista (un repositorio por funcionalidad, 50 agentes). No se usa como fuente.</p>

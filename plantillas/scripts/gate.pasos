@@ -41,6 +41,12 @@
 #   paso "tests"         ./mvnw -q test
 #   paso "lint front"    npm --prefix frontend run lint
 #
+# Lo mismo con Rust (cargo):
+#   paso "formato"       cargo fmt --check
+#   como_arreglar "arreglá el código; no agregues #[allow(...)] ni bajes el nivel del lint"
+#   paso "clippy"        cargo clippy --all-targets -- -D warnings
+#   paso "tests"         cargo test
+#
 #   if archivos_en_trabajo | grep -q '^backend/'; then
 #     paso "tests" ./mvnw -q test
 #   else

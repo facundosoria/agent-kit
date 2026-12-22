@@ -175,3 +175,21 @@ arreglo.
 Los números son un punto de partida, no un dato: ninguna fuente midió un umbral (Friedman
 propone 100 pull requests sin comentario humano, como opinión). Activarlo es otra decisión, con
 su cambio en la guardia.
+
+**Punto de control** (decidido por Facundo el 2026-12-21). Las tres condiciones no avisan solas:
+hay que ir a mirarlas. Cada 10 tareas cerradas:
+
+1. Se corre `sh scripts/gate-medidas` en el proyecto.
+2. Se anota una fila en `docs/casos/<proyecto>/medidas.md` de este kit: fecha, tareas cerradas,
+   tareas aceptadas sin corrección humana, merges que después necesitaron arreglo, duración
+   mediana del gate y si `docs/fallos.md` está al día.
+3. Con la fila a la vista se comparan las tres condiciones y se dice en qué etapa de
+   `docs/metodo/ruta.md` queda el proyecto.
+
+Lo pide la persona; el agente corre el script y anota. Límites:
+
+- Nada cuenta las tareas ni avisa al llegar a 10. Es una instrucción, la capa más débil: si se
+  saltea dos veces, pasa a ser un aviso de `gate-medidas`.
+- `gate-medidas` no separa por riesgo ni toma "las últimas 20". La cuenta de la condición 2 se
+  hace a mano, con el campo "Riesgo" de cada `tareas.md` y las filas de `docs/fallos.md`.
+- El registro del gate es de cada máquina: las tareas corridas en otra no entran en la cuenta.

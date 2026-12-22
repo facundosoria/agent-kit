@@ -75,3 +75,30 @@ fuente (pstack) pone al revisor en otra familia de modelos para que no comparta 
 ciegos. Eso acá no se cumple y queda como límite conocido y como pregunta abierta: cuánto aporta
 la revisión cuando los dos agentes son del mismo proveedor. `docs/fallos.md` permite verlo: qué
 encontró la revisión y qué se le escapó.
+
+## Actualización 2026-12-21: validadores de otro proyecto y una excepción
+
+Se miraron los flujos de Actions de Akine, un proyecto con front y back en repos separados que
+valida todo en GitHub: build y tests, contrato OpenAPI, cobertura, imagen Docker, vulnerabilidades,
+CodeQL, ZAP, pruebas de punta a punta y contraste de color.
+
+**Qué se decidió** (Facundo, 2026-12-21):
+
+- **La regla no cambia.** Un validador que se quiera tomar entra como paso de `scripts/gate.pasos`
+  del proyecto, no como job de Actions. El agente tiene que poder correrlo antes de abrir el pull
+  request.
+- **Al kit no entra ningún validador.** Son del proyecto y dependen de su stack.
+- **Lo lento va solo camino a la rama que se publica.** Sigue en `gate.pasos`, condicionado al
+  destino. Todavía no está armado: `docs/metodo/ruta.md`.
+- **Una excepción: los avisos que no dependen de un cambio.** Dependabot y un escaneo periódico de
+  vulnerabilidades pueden vivir solo en GitHub. No controlan un cambio: avisan de algo que aparece
+  sin que nadie toque el código, y dependen de la red. No son un requisito para mergear y nada
+  espera a que terminen.
+
+**Qué se descartó.**
+
+- Pisos de cobertura como control: cada proyecto decide; el del piloto ya decidió que no.
+- SonarQube: en el proyecto de origen está armado y apagado.
+- Copiar los jobs tal cual: dejaría dos listas de validaciones, una en la máquina y otra en GitHub.
+
+Sin fallo observado: es una comparación con otro proyecto, no un dato del piloto.

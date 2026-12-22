@@ -118,6 +118,9 @@ El método no se arma entero por adelantado. Crece con cada fallo real.
 
 Un comentario de revisión que se repite es una regla que falta.
 
+En qué orden se le da más autonomía al agente y con qué dato se abre cada etapa:
+`docs/metodo/ruta.md`.
+
 ## 8. Qué se mide
 
 | Medida | De dónde sale | Estado |

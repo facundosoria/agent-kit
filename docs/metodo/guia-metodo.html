@@ -340,6 +340,23 @@ GATE ROJO: falló "tests"</pre>
 </div>
 
 <div class="junto">
+<h3>La ruta: cuánta autonomía tiene el agente</h3>
+<p>Un proyecto no arranca con todo activado. Cada etapa se abre con un dato del propio proyecto, no con una fecha, y avanzar lo decide la persona. Cada 10 tareas cerradas se corre <code>sh scripts/gate-medidas</code> y se anota el resultado.</p>
+<table>
+  <thead><tr><th style="width:26%">Etapa</th><th>Qué se activa</th><th style="width:34%">Se abre cuando</th></tr></thead>
+  <tbody>
+    <tr><td>0. Instalado</td><td>Gate, hook y guardia. Commit y push los hace la persona</td><td>El gate da verde con el control de secretos</td></tr>
+    <tr><td>1. Pull request por tarea</td><td>El agente hace commit y push de su rama y abre el pull request</td><td>Controles de publicación obligatorios y rama protegida</td></tr>
+    <tr><td>2. Primera noche</td><td>2 o 3 tareas independientes sin nadie mirando</td><td>La etapa 1 funciona de día</td></tr>
+    <tr><td>3. Noches de rutina</td><td>Más tareas por noche; contenedor o WSL2</td><td>Propuesta, sin decidir: tres noches seguidas sin problemas</td></tr>
+    <tr><td>4. Merge automático acotado</td><td>Solo a la rama de integración y solo tareas de riesgo bajo</td><td>30 tareas cerradas; 18 de las últimas 20 de riesgo bajo sin corrección humana y ninguna con arreglo posterior</td></tr>
+    <tr><td>5. Merge automático ampliado</td><td>Más clases de cambio</td><td>Sin definir</td></tr>
+  </tbody>
+</table>
+<p class="chico">Se retrocede una etapa si un merge automático necesita arreglo, si sale un secreto o un dato real, o si un agente esquiva un control. Detalle, medidas de velocidad y piezas que entran por un fallo: <code>docs/metodo/ruta.md</code>. La ruta no se usó todavía en ningún proyecto.</p>
+</div>
+
+<div class="junto">
 <h2>11. Qué se mide</h2>
 <p>Medir sirve para dos cosas: saber si el método funciona y tener datos para la tesis.</p>
 <table>

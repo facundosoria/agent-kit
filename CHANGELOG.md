@@ -2,6 +2,22 @@
 
 Cada versión dice qué agrega y qué fallo la motivó. El detalle está en `docs/decisiones/`.
 
+## 0.6.1 — 2026-12-22
+
+Dos fallos del tamaño del cambio, uno visto en AulaQuest. Decisión
+[0013](docs/decisiones/0013-base-del-cambio.md).
+
+- Corregido: el gate medía contra `origin/<base>` o, si no existía, contra la rama local. Con un
+  remoto de otro nombre y la rama local atrasada, contaba como propio lo que otros ya habían
+  mergeado (73 líneas anotadas como 12.406). Ahora busca la base local y en todos los remotos y
+  mide desde el punto más cercano al cambio.
+- Corregido: con la base configurada pero inexistente, las columnas quedaban en `-` sin avisar.
+  Ahora el gate lo avisa, sin rojo.
+- `gate-medidas` dice cuántas tareas quedaron sin tamaño medido.
+
+**Al actualizar:** alcanza con `--actualizar`. Las filas del registro anotadas con la base
+atrasada siguen infladas.
+
 ## 0.6.0 — 2026-12-21
 
 Sale del análisis de 119 charlas de AI Engineer. Decisión

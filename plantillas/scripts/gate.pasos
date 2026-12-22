@@ -20,7 +20,8 @@
 #   PASOS_OBLIGATORIOS="secretos"   pasos sin los que no hay verde (nombres sin espacios).
 #                                En un repo público con datos reales: "secretos anonimizacion"
 #   BASE=main                    rama base: el registro anota las líneas del cambio y si toca
-#                                los controles (sin BASE vale la primera de solo_por_merge)
+#                                los controles (sin BASE vale la primera de solo_por_merge).
+#                                Se busca local y en todos los remotos; si no está, el gate avisa
 #   CONTROLES='^src/test/.*ArchTest|^\.eslintrc'   archivos de control del proyecto, además de
 #                                scripts/gate*, .claude/ y .github/workflows/ (regex extendida)
 #   AVISO_LINEAS=400             avisa si el cambio pasa de esas líneas (0 = sin aviso)

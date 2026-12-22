@@ -193,3 +193,29 @@ Lo pide la persona; el agente corre el script y anota. Límites:
 - `gate-medidas` no separa por riesgo ni toma "las últimas 20". La cuenta de la condición 2 se
   hace a mano, con el campo "Riesgo" de cada `tareas.md` y las filas de `docs/fallos.md`.
 - El registro del gate es de cada máquina: las tareas corridas en otra no entran en la cuenta.
+
+**El auto-merge de GitHub no es el merge automático** (aclarado el 2026-12-21, con el piloto ya
+abriendo pull requests). Son dos cosas distintas:
+
+| | Auto-merge de GitHub | Merge automático (etapa 4 de la ruta) |
+|---|---|---|
+| Quién decide cada pull request | La persona: lo prende uno por uno | Nadie: entra con el gate en verde |
+| Qué ahorra | Esperar a que Actions termine y volver a mergear | La decisión de la persona |
+| Estado | Permitido | Descartado hasta cumplir las tres condiciones |
+
+El auto-merge se puede usar desde la etapa 1, con estas condiciones:
+
+1. La protección de la rama exige el check `gate` y que la rama esté al día. Sin un check
+   obligatorio, prenderlo mergea al instante. `proteger-rama.json` ya trae las dos cosas.
+2. La persona lo prende después de mirar el pull request, nunca antes. Lo de riesgo alto se lee
+   entero igual.
+3. El agente trae la rama principal y resuelve los conflictos antes de esa lectura. Si aparece un
+   conflicto después, avisa qué archivos tocó y la persona mira ese commit de merge.
+4. Lo prende la persona. Al agente, la guardia le bloquea `gh pr merge`.
+
+Para qué sirve: con varios pull requests abiertos y la rama obligada a estar al día, cada merge
+deja atrás a los demás. Sin auto-merge, la persona tiene que volver por cada uno.
+
+Límite: después de prenderlo, un commit nuevo del agente entra sin lectura si nadie lo mira. La
+persona y el agente comparten la cuenta, así que GitHub no lo apaga solo. La condición 3 es una
+instrucción, no un control.
